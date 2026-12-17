@@ -11,6 +11,14 @@ export type TaskCategoryLite = { id: string; name: string; color: string };
 export type TaskDepartmentLite = { id: string; name: string; code?: string };
 export type TaskTagLite = { id: string; name: string; color: string };
 
+export type TaskLastMessage = {
+  body: string | null;
+  type: "TEXT" | "IMAGE" | "FILE" | "SYSTEM";
+  createdAt: string;
+  sender: { id: string; name: string } | null;
+  hasAttachment: boolean;
+};
+
 export type ApiTask = {
   id: string;
   transactionNumber: string;
@@ -39,6 +47,8 @@ export type ApiTask = {
   collaborators: UserLite[];
   tags: TaskTagLite[];
   messageCount: number;
+  lastMessage?: TaskLastMessage | null;
+  unreadCount?: number;
 };
 
 export type ActivityLog = {

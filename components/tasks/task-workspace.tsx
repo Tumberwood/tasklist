@@ -442,7 +442,13 @@ export function TaskWorkspace({
       // Instant left-list update (same page) without waiting for socket round-trip.
       window.dispatchEvent(
         new CustomEvent("taskhub:task-activity", {
-          detail: { taskId: initialTask.id, at: created.createdAt ?? new Date().toISOString() },
+          detail: {
+            taskId: initialTask.id,
+            at: created.createdAt ?? new Date().toISOString(),
+            body: created.body ?? payload.body ?? null,
+            type: created.type ?? "TEXT",
+            hasAttachment: (created.attachments?.length ?? payload.attachmentIds.length) > 0,
+          },
         })
       );
       return true;
@@ -542,9 +548,9 @@ export function TaskWorkspace({
   const wallpaper = wallpaperStyle(effectiveTheme);
 
   return (
-    <div className={cn("flex flex-col", embedded ? "h-full min-h-0" : "h-[calc(100vh-7.5rem)] min-h-[580px]")}>
+    <div className={cn("flex min-h-0 flex-col", embedded ? "h-full" : "h-[calc(100dvh-8.5rem)] min-h-[420px]")}>
       {!embedded ? (
-        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="mb-3 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
           <Button variant="ghost" size="icon-sm" asChild aria-label="Kembali ke daftar task">
             <Link href="/tasks">
               <ArrowLeft className="h-4 w-4" />
@@ -573,8 +579,8 @@ export function TaskWorkspace({
       ) : null}
 
       <div className={cn("flex min-h-0 flex-1", embedded ? "gap-0" : "gap-4")}>
-        <section className={cn("flex min-w-0 flex-1 flex-col overflow-hidden bg-card", embedded ? "" : "rounded-2xl border shadow-soft")}>
-          <header className="flex items-center gap-3 border-b bg-card/90 px-4 py-3 backdrop-blur">
+        <section className={cn("flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card", embedded ? "" : "rounded-2xl border shadow-soft")}>
+          <header className="flex shrink-0 items-center gap-3 border-b bg-card/90 px-4 py-3 backdrop-blur">
             {embedded ? (
               <Button variant="ghost" size="icon-sm" className="lg:hidden shrink-0" asChild aria-label="Kembali">
                 <Link href="/tasks"><ArrowLeft className="h-4 w-4" /></Link>
@@ -870,18 +876,20 @@ export function TaskWorkspace({
             </div>
           ) : null}
 
-          <ChatComposer
-            taskId={task.id}
-            canSend={canSend}
-            canUpload={canUpload}
-            replyTo={replyTo}
-            editing={editing}
-            onCancelReply={() => setReplyTo(null)}
-            onCancelEdit={() => setEditing(null)}
-            onSend={send}
-            onUpdate={update}
-            setTyping={setTyping}
-          />
+          <div className="shrink-0">
+            <ChatComposer
+              taskId={task.id}
+              canSend={canSend}
+              canUpload={canUpload}
+              replyTo={replyTo}
+              editing={editing}
+              onCancelReply={() => setReplyTo(null)}
+              onCancelEdit={() => setEditing(null)}
+              onSend={send}
+              onUpdate={update}
+              setTyping={setTyping}
+            />
+          </div>
         </section>
 
 

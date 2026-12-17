@@ -182,25 +182,41 @@ export function TasksChatLayout({
       }));
       if (selectedId === taskId) updateParams({ taskId: null });
     };
-    const onMessage = (payload: { taskId?: string; message?: { createdAt?: string; body?: string | null; type?: string; sender?: { name?: string } | null } }) => {
+    const onMessage = (payload: { taskId?: string; message?: { createdAt?: string; body?: string | null; type?: string; sender?: { id?: string; name?: string } | null; attachments?: unknown[] } }) => {
       const taskId = payload?.taskId;
       if (!taskId) return;
       setList((current) => {
         const exists = current.items.some((t) => t.id === taskId);
         if (!exists) return current;
         const nowIso = payload.message?.createdAt ?? new Date().toISOString();
-        const items = current.items.map((t) =>
-          t.id === taskId
-            ? {
-                ...t,
-                lastActivityAt: nowIso,
-                messageCount: (t.messageCount ?? 0) + 1,
-              }
-            : t
-        );
+        const fromSelf = payload.message?.sender?.id === currentUser.id;
+        const isOpen = selectedId === taskId;
+        const items = current.items.map((t) => {
+          if (t.id !== taskId) return t;
+          const nextUnread = fromSelf || isOpen ? 0 : ((t.unreadCount ?? 0) + 1);
+          return {
+            ...t,
+            lastActivityAt: nowIso,
+            messageCount: (t.messageCount ?? 0) + 1,
+            unreadCount: nextUnread,
+            lastMessage: {
+              body: payload.message?.body ?? null,
+              type: (payload.message?.type as ApiTask["lastMessage"] extends infer LM ? (LM extends { type: infer T } ? T : never) : never) ?? "TEXT",
+              createdAt: nowIso,
+              sender: payload.message?.sender?.id && payload.message?.sender?.name
+                ? { id: payload.message.sender.id, name: payload.message.sender.name }
+                : null,
+              hasAttachment: Array.isArray(payload.message?.attachments) && payload.message!.attachments!.length > 0,
+            } as NonNullable<ApiTask["lastMessage"]>,
+          };
+        });
         items.sort((a, b) => new Date(b.lastActivityAt).getTime() - new Date(a.lastActivityAt).getTime());
         return { ...current, items };
       });
+      // if user is viewing this task, mark read server-side so unread stays accurate after refresh
+      if (selectedId === taskId) {
+        void api.post(`/api/tasks/${taskId}/read`, {}).catch(() => undefined);
+      }
     };
 
     socket.on("task:created", onCreated);
@@ -218,7 +234,7 @@ export function TasksChatLayout({
   // Instant local update when user sends a chat message in the open workspace.
   React.useEffect(() => {
     const onLocalActivity = (event: Event) => {
-      const detail = (event as CustomEvent<{ taskId?: string; at?: string }>).detail;
+      const detail = (event as CustomEvent<{ taskId?: string; at?: string; body?: string | null; type?: string; hasAttachment?: boolean }>).detail;
       const taskId = detail?.taskId;
       if (!taskId) return;
       const nowIso = detail.at ?? new Date().toISOString();
@@ -226,7 +242,20 @@ export function TasksChatLayout({
         const exists = current.items.some((t) => t.id === taskId);
         if (!exists) return current;
         const items = current.items.map((t) =>
-          t.id === taskId ? { ...t, lastActivityAt: nowIso } : t
+          t.id === taskId
+            ? {
+                ...t,
+                lastActivityAt: nowIso,
+                unreadCount: 0,
+                lastMessage: {
+                  body: detail.body ?? null,
+                  type: (detail.type as any) ?? "TEXT",
+                  createdAt: nowIso,
+                  sender: { id: currentUser.id, name: currentUser.name },
+                  hasAttachment: Boolean(detail.hasAttachment),
+                },
+              }
+            : t
         );
         items.sort((a, b) => new Date(b.lastActivityAt).getTime() - new Date(a.lastActivityAt).getTime());
         return { ...current, items };
@@ -234,11 +263,15 @@ export function TasksChatLayout({
     };
     window.addEventListener("taskhub:task-activity", onLocalActivity as EventListener);
     return () => window.removeEventListener("taskhub:task-activity", onLocalActivity as EventListener);
-  }, []);
+  }, [currentUser.id, currentUser.name]);
 
   const openTask = (id: string) => {
     updateParams({ taskId: id });
     setMobileShowList(false);
+    setList((current) => ({
+      ...current,
+      items: current.items.map((t) => (t.id === id ? { ...t, unreadCount: 0 } : t)),
+    }));
   };
 
   const changeTaskStatus = async (task: ApiTask, nextStatus: string) => {
@@ -410,13 +443,31 @@ export function TasksChatLayout({
                           <span className="text-muted-foreground/40">·</span>
                           <span className="truncate text-[10.5px] text-muted-foreground">{task.assignee?.name ?? "Unassigned"}</span>
                         </div>
-                        <div className="mt-1.5 flex items-center gap-1.5">
-                          <StatusBadge status={task.status} dot={false} className="px-1.5 py-0 text-[9px]" />
-                          {task.messageCount > 0 ? (
-                            <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                        <div className="mt-1 flex items-center gap-2">
+                          <p className={cn(
+                            "min-w-0 flex-1 truncate text-[11.5px]",
+                            (task.unreadCount ?? 0) > 0 ? "font-medium text-foreground" : "text-muted-foreground"
+                          )}>
+                            {(() => {
+                              const m = (task as ApiTask & { lastMessage?: { body: string | null; type: string; sender?: { id: string; name: string } | null; hasAttachment?: boolean } | null }).lastMessage;
+                              if (!m) return "Belum ada pesan";
+                              const who = m.sender?.id === currentUser.id ? "Anda" : (m.sender?.name?.split(" ")[0] ?? "Sistem");
+                              const body = m.body?.trim() || (m.hasAttachment ? "Mengirim lampiran" : m.type === "IMAGE" ? "Mengirim gambar" : m.type === "FILE" ? "Mengirim file" : "Pesan");
+                              return `${who}: ${body}`;
+                            })()}
+                          </p>
+                          {(task.unreadCount ?? 0) > 0 ? (
+                            <span className="inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-primary-foreground">
+                              {(task.unreadCount ?? 0) > 99 ? "99+" : task.unreadCount}
+                            </span>
+                          ) : task.messageCount > 0 ? (
+                            <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
                               <MessageSquare className="h-3 w-3" />{task.messageCount}
                             </span>
                           ) : null}
+                        </div>
+                        <div className="mt-1.5 flex items-center gap-1.5">
+                          <StatusBadge status={task.status} dot={false} className="px-1.5 py-0 text-[9px]" />
                         </div>
                       </div>
                     </button>

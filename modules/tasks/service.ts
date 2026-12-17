@@ -55,6 +55,8 @@ export function serializeTask(task: TaskWithRelations) {
     collaborators: task.collaborators.map((c) => c.user),
     tags: task.tagRelations.map((r) => ({ id: r.tag.id, name: r.tag.name, color: r.tag.color })),
     messageCount: task._count.messages,
+    lastMessage: (task as TaskWithRelations & { lastMessage?: unknown }).lastMessage ?? null,
+    unreadCount: (task as TaskWithRelations & { unreadCount?: number }).unreadCount ?? 0,
   };
 }
 
@@ -139,8 +141,62 @@ export async function listTasks(
     }),
   ]);
 
+  const taskIds = items.map((t) => t.id);
+  const [lastMessages, unreadGroups] = taskIds.length
+    ? await Promise.all([
+        Promise.all(
+          taskIds.map((taskId) =>
+            prisma.taskMessage.findFirst({
+              where: { taskId, isDeleted: false },
+              orderBy: { createdAt: "desc" },
+              select: {
+                taskId: true,
+                body: true,
+                type: true,
+                createdAt: true,
+                sender: { select: { id: true, name: true } },
+                attachments: { select: { id: true }, take: 1 },
+              },
+            })
+          )
+        ),
+        prisma.taskMessage.groupBy({
+          by: ["taskId"],
+          where: {
+            taskId: { in: taskIds },
+            isDeleted: false,
+            senderId: { not: user.id },
+            NOT: { reads: { some: { userId: user.id, readAt: { not: null } } } },
+          },
+          _count: { _all: true },
+        }),
+      ])
+    : [[], []];
+
+  const lastByTask = new Map(
+    lastMessages
+      .filter((m): m is NonNullable<typeof m> => Boolean(m))
+      .map((m) => [
+        m.taskId,
+        {
+          body: m.body,
+          type: m.type,
+          createdAt: m.createdAt,
+          sender: m.sender ? { id: m.sender.id, name: m.sender.name } : null,
+          hasAttachment: m.attachments.length > 0,
+        },
+      ])
+  );
+  const unreadByTask = new Map(unreadGroups.map((g) => [g.taskId, g._count._all]));
+
   return {
-    items: items.map(serializeTask),
+    items: items.map((task) =>
+      serializeTask({
+        ...(task as TaskWithRelations),
+        lastMessage: lastByTask.get(task.id) ?? null,
+        unreadCount: unreadByTask.get(task.id) ?? 0,
+      } as TaskWithRelations & { lastMessage: unknown; unreadCount: number })
+    ),
     total,
     page: query.page,
     pageSize: query.pageSize,
