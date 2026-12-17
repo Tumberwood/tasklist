@@ -64,6 +64,56 @@ export async function logout() {
   await clearSessionCookie();
 }
 
+const DEFAULT_ROLE_SLUGS = ["staff", "staff-default"];
+const DEFAULT_ROLE_PERMISSION_KEYS = [
+  "dashboard.view",
+  "task.create",
+  "task.read",
+  "task.update",
+  "task.complete",
+  "task.reopen",
+  "chat.send",
+  "attachment.upload",
+  "attachment.download",
+];
+
+async function ensureDefaultRole() {
+  const existing = await prisma.role.findFirst({
+    where: {
+      OR: [
+        { slug: { in: DEFAULT_ROLE_SLUGS } },
+        { name: { in: ["Staff", "Staff Default"] } },
+      ],
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  if (existing) return existing;
+
+  const role = await prisma.role.upsert({
+    where: { slug: DEFAULT_ROLE_SLUGS[0] },
+    create: {
+      name: "Staff",
+      slug: DEFAULT_ROLE_SLUGS[0],
+      description: "Staff umum",
+      isSystem: true,
+    },
+    update: {},
+  });
+
+  const permissions = await prisma.permission.findMany({
+    where: { key: { in: DEFAULT_ROLE_PERMISSION_KEYS } },
+    select: { id: true },
+  });
+  if (permissions.length > 0) {
+    await prisma.rolePermission.createMany({
+      data: permissions.map((permission) => ({ roleId: role.id, permissionId: permission.id })),
+      skipDuplicates: true,
+    });
+  }
+
+  return role;
+}
+
 export async function register(input: {
   name: string;
   username: string;
@@ -89,17 +139,7 @@ export async function register(input: {
     );
   }
 
-  const defaultRole = await prisma.role.findFirst({
-    where: { slug: { in: ["staff", "staff-default"] } },
-    orderBy: { createdAt: "asc" },
-  });
-  if (!defaultRole) {
-    throw new AppError(
-      "Role default belum tersedia. Jalankan seeder terlebih dahulu.",
-      500,
-      "SEED_REQUIRED"
-    );
-  }
+  const defaultRole = await ensureDefaultRole();
 
   const passwordHash = await hashPassword(input.password);
   const user = await prisma.user.create({

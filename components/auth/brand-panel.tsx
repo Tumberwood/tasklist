@@ -1,48 +1,53 @@
 import { Logo } from "@/components/layout/logo";
 
+const points = [
+  {
+    title: "Task & ticketing",
+    detail: "Nomor task otomatis, status jelas, riwayat rapi.",
+  },
+  {
+    title: "Diskusi per task",
+    detail: "Chat, mention, lampiran, dan read receipt dalam satu tempat.",
+  },
+  {
+    title: "Kontrol akses",
+    detail: "Role dan permission yang bisa disesuaikan dengan tim.",
+  },
+];
+
 export function AuthBrandPanel() {
   return (
-    <div className="relative hidden overflow-hidden bg-sidebar text-white lg:flex lg:w-[46%] lg:flex-col lg:justify-between">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(99,102,241,.35),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(139,92,246,.25),transparent_50%)]" />
-      <div className="absolute inset-0 bg-dots opacity-40" />
-
-      <div className="relative p-10">
+    <aside className="hidden border-r border-white/[0.08] bg-sidebar text-white lg:flex lg:flex-col">
+      <div className="flex h-full flex-col px-12 py-10 xl:px-16 xl:py-12">
         <div className="flex items-center gap-3">
-          <Logo size={40} />
+          <Logo size={36} />
           <div>
-            <p className="text-lg font-semibold tracking-tight">TaskHub</p>
-            <p className="text-[10px] uppercase tracking-[0.22em] text-sidebar-muted">Collaboration workspace</p>
+            <p className="text-[17px] font-semibold tracking-[-0.01em] text-white">TaskHub</p>
+            <p className="mt-0.5 text-[11px] tracking-[0.18em] text-white/45 uppercase">Workspace</p>
           </div>
         </div>
-      </div>
 
-      <div className="relative px-10 pb-12">
-        <h1 className="max-w-md text-balance text-[34px] font-semibold leading-[1.15] tracking-tight">
-          Satu ruang kerja untuk task, tim, dan percakapan.
-        </h1>
-        <p className="mt-4 max-w-sm text-sm leading-relaxed text-sidebar-foreground/70">
-          Kelola pekerjaan dengan alur yang jelas, diskusikan setiap task secara real-time, dan pantau
-          progres tim tanpa berpindah aplikasi.
-        </p>
+        <div className="mx-auto w-full max-w-[500px] py-16">
+          <h2 className="text-[40px] font-semibold leading-[1.12] tracking-[-0.03em] text-balance text-white xl:text-[44px]">
+            Kerja tim yang rapi, dari task sampai selesai.
+          </h2>
+          <p className="mt-5 max-w-[420px] text-[15px] leading-7 text-white/62">
+            Pantau tugas, tanggung jawab, dan percakapan tim dalam satu workspace yang tenang dan
+            terstruktur.
+          </p>
 
-        <div className="mt-10 grid max-w-md grid-cols-2 gap-3">
-          {[
-            ["Task & ticketing", "Nomor transaksi otomatis"],
-            ["Chat per task", "Read receipt & reaction"],
-            ["RBAC dinamis", "Role dan permission"],
-            ["Webhook & PWA", "Integrasi dan mobile"],
-          ].map(([title, subtitle]) => (
-            <div key={title} className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
-              <p className="text-[12.5px] font-medium text-white">{title}</p>
-              <p className="mt-0.5 text-[11px] text-sidebar-muted">{subtitle}</p>
-            </div>
-          ))}
+          <dl className="mt-12 space-y-5">
+            {points.map((point) => (
+              <div key={point.title} className="border-t border-white/[0.1] pt-4">
+                <dt className="text-[14px] font-medium text-white/92">{point.title}</dt>
+                <dd className="mt-1 text-[13px] leading-6 text-white/52">{point.detail}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-      </div>
 
-      <div className="relative border-t border-white/[0.06] px-10 py-5 text-[11px] text-sidebar-muted">
-        © {new Date().getFullYear()} TaskHub. Dibangun untuk tim yang bergerak cepat.
+        <p className="text-[12px] text-white/35">© {new Date().getFullYear()} TaskHub</p>
       </div>
-    </div>
+    </aside>
   );
 }
