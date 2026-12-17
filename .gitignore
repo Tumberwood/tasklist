@@ -42,3 +42,6 @@ yarn-error.log*
 # logs
 /logs
 *.log
+
+# deploy (admin-only, contains server/deploy docs)
+/deploy/

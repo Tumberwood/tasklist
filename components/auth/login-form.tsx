@@ -113,9 +113,7 @@ export function LoginForm() {
       <div className="mt-8 rounded-xl border bg-muted/40 p-3.5">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Akun demo</p>
         <div className="mt-1.5 space-y-1 text-[11.5px] text-muted-foreground">
-          <p><span className="font-medium text-foreground">admin</span> / Admin123! — Super Administrator</p>
-          <p><span className="font-medium text-foreground">manager</span> / Taskhub123! — Manager</p>
-          <p><span className="font-medium text-foreground">budi</span> / Taskhub123! — Programmer</p>
+          <p><span className="font-medium text-foreground">admin</span> / Admin123! <span className="text-muted-foreground">- Super Administrator</span></p>
         </div>
       </div>
     </div>
