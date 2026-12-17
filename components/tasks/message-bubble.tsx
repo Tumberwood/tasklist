@@ -33,6 +33,7 @@ export function MessageBubble({
   onPin,
   onReact,
   highlighted,
+  entering = false,
 }: {
   message: ChatMessage;
   mine: boolean;
@@ -44,10 +45,11 @@ export function MessageBubble({
   onPin: (message: ChatMessage) => void;
   onReact: (message: ChatMessage, emoji: string) => void;
   highlighted?: boolean;
+  entering?: boolean;
 }) {
   if (message.type === "SYSTEM") {
     return (
-      <div className="my-2 flex justify-center">
+      <div className="my-2 flex justify-center motion-safe:animate-fade-in">
         <span className="max-w-[80%] rounded-full bg-black/[0.06] px-3 py-1 text-center text-[10.5px] text-foreground/60 backdrop-blur-sm">
           {message.body}
         </span>
@@ -70,7 +72,8 @@ export function MessageBubble({
       className={cn(
         "group flex w-full items-end gap-2 transition-colors",
         mine ? "flex-row-reverse" : "flex-row",
-        highlighted && "rounded-lg bg-amber-200/30"
+        highlighted && "rounded-lg bg-amber-200/30",
+        entering && "motion-safe:animate-message-in"
       )}
     >
       {!mine ? (
@@ -183,7 +186,7 @@ export function MessageBubble({
           {!message.isDeleted ? (
             <div
               className={cn(
-                "absolute -top-7 z-10 flex items-center gap-0.5 rounded-lg border bg-card p-0.5 opacity-0 shadow-float transition-opacity group-hover:opacity-100",
+                "absolute -top-7 z-10 flex items-center gap-0.5 rounded-lg border bg-card p-0.5 opacity-0 shadow-float transition-[opacity,transform] duration-150 group-hover:translate-y-0 group-hover:opacity-100 focus-within:translate-y-0 focus-within:opacity-100 translate-y-1",
                 mine ? "right-0" : "left-0"
               )}
             >
@@ -254,7 +257,7 @@ export function MessageBubble({
                 onClick={() => onReact(message, reaction.emoji)}
                 title={reaction.users.join(", ")}
                 className={cn(
-                  "flex items-center gap-1 rounded-full border bg-card px-1.5 py-0.5 text-[10.5px] shadow-sm transition-colors hover:bg-accent",
+                  "flex items-center gap-1 rounded-full border bg-card px-1.5 py-0.5 text-[10.5px] shadow-sm transition-[background-color,transform] hover:scale-105 hover:bg-accent active:scale-95",
                   reaction.reacted && "border-primary/40 bg-primary/10 text-primary"
                 )}
               >

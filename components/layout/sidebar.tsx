@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
+  BarChart3,
   Bell,
   Building2,
   ChevronRight,
@@ -49,6 +50,13 @@ export function SidebarContent({
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, permission: "dashboard.view", section: "main" },
     { href: "/tasks", label: "Tasks", icon: ListTodo, permission: "task.read", section: "main" },
     { href: "/activity", label: "Activity", icon: Activity, section: "main" },
+    {
+      href: "/reports/performance",
+      label: "Evaluasi KPI",
+      icon: BarChart3,
+      permission: "user.manage",
+      section: "main",
+    },
     { href: "/notifications", label: "Notifications", icon: Bell, section: "main", badge: unread },
     { href: "/admin/users", label: "Users", icon: UserCog, permission: "user.manage", section: "admin" },
     { href: "/admin/roles", label: "Roles & Permissions", icon: ShieldCheck, permission: "role.manage", section: "admin" },

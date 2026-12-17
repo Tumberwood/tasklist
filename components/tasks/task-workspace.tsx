@@ -152,6 +152,9 @@ export function TaskWorkspace({
   const lastIdRef = React.useRef<string | null>(
     initialMessages.messages[initialMessages.messages.length - 1]?.id ?? null
   );
+  const initialMessageIds = React.useRef(
+    new Set(initialMessages.messages.map((message) => message.id))
+  );
   const highlightTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const canSend = currentUser.permissions.includes("chat.send");
@@ -582,15 +585,16 @@ export function TaskWorkspace({
                   </span>
                 ) : onlineUsers.length > 0 ? (
                   <>
-                    <span className="flex -space-x-1.5">
+                    <span className="relative flex -space-x-1.5">
                       {onlineUsers.slice(0, 3).map((user) => (
                         <Avatar
                           key={user.id}
                           name={user.name}
                           avatarPath={user.avatarPath}
-                          className="h-4 w-4 ring-2 ring-card"
+                          className="h-4 w-4 ring-2 ring-card transition-transform duration-200 hover:z-10 hover:scale-110"
                         />
                       ))}
+                      <span className="absolute -bottom-0.5 right-0 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-card motion-safe:animate-presence-pulse" />
                     </span>
                     <span className="truncate">
                       {onlineUsers.slice(0, 2).map((u) => u.name.split(" ")[0]).join(", ")}
@@ -731,7 +735,7 @@ export function TaskWorkspace({
           ) : null}
 
           {pinnedLatest ? (
-            <div className="flex items-center gap-2 border-b bg-amber-50/70 px-4 py-2 dark:bg-amber-950/25">
+            <div className="flex items-center gap-2 border-b bg-amber-50/70 px-4 py-2 motion-safe:animate-slide-in dark:bg-amber-950/25">
               <Pin className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
               <button
                 onClick={() => jumpToMessage(pinnedLatest.id)}
@@ -825,6 +829,7 @@ export function TaskWorkspace({
                         onPin={(target) => void togglePin(target)}
                         onReact={(target, emoji) => void react(target, emoji)}
                         highlighted={highlightId === message.id}
+                        entering={!initialMessageIds.current.has(message.id)}
                       />
                     </React.Fragment>
                   );
@@ -839,7 +844,7 @@ export function TaskWorkspace({
                   if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
                   setNewBelow(false);
                 }}
-                className="sticky bottom-3 left-1/2 z-20 mx-auto flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-[11px] font-medium text-primary-foreground shadow-float"
+                className="sticky bottom-3 left-1/2 z-20 mx-auto flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-[11px] font-medium text-primary-foreground shadow-float transition-transform hover:scale-[1.03] active:scale-95 motion-safe:animate-pop-in"
               >
                 <ArrowDown className="h-3.5 w-3.5" /> Pesan baru
               </button>
@@ -847,7 +852,7 @@ export function TaskWorkspace({
           </div>
 
           {typingNames.length > 0 && connected ? (
-            <div className="flex items-center gap-2 border-t bg-card/80 px-4 py-1.5 text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-2 border-t bg-card/80 px-4 py-1.5 text-[11px] text-muted-foreground motion-safe:animate-fade-in">
               <TypingDots />
               <span className="truncate">{typingNames.slice(0, 2).join(", ")} sedang mengetik…</span>
             </div>

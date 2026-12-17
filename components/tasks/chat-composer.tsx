@@ -138,7 +138,7 @@ export function ChatComposer({
   return (
     <div className="border-t bg-card/85 px-3 py-2.5 backdrop-blur-md">
       {replyTo ? (
-        <div className="mb-2 flex items-start gap-2 rounded-lg border-l-2 border-primary bg-primary/[0.06] px-2.5 py-1.5">
+        <div className="mb-2 flex items-start gap-2 rounded-lg border-l-2 border-primary bg-primary/[0.06] px-2.5 py-1.5 motion-safe:animate-slide-in">
           <div className="min-w-0 flex-1">
             <p className="text-[10.5px] font-semibold text-primary">
               Membalas {replyTo.sender?.name ?? "Sistem"}
@@ -154,7 +154,7 @@ export function ChatComposer({
       ) : null}
 
       {editing ? (
-        <div className="mb-2 flex items-start gap-2 rounded-lg border-l-2 border-amber-500 bg-amber-50 px-2.5 py-1.5 dark:bg-amber-950/40">
+        <div className="mb-2 flex items-start gap-2 rounded-lg border-l-2 border-amber-500 bg-amber-50 px-2.5 py-1.5 motion-safe:animate-slide-in dark:bg-amber-950/40">
           <Pencil className="mt-0.5 h-3 w-3 shrink-0 text-amber-600" />
           <div className="min-w-0 flex-1">
             <p className="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300">Mengedit pesan</p>
@@ -177,7 +177,7 @@ export function ChatComposer({
           {attachments.map((attachment) => (
             <div
               key={attachment.id}
-              className="flex items-center gap-2 rounded-lg border bg-muted/40 px-2 py-1 text-[11px]"
+              className="flex items-center gap-2 rounded-lg border bg-muted/40 px-2 py-1 text-[11px] motion-safe:animate-pop-in"
             >
               {attachment.mimeType.startsWith("image/") ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -274,13 +274,13 @@ export function ChatComposer({
           onKeyDown={onKeyDown}
           rows={1}
           placeholder={editing ? "Edit pesan…" : "Tulis pesan… (Enter untuk kirim)"}
-          className="max-h-[140px] min-h-[38px] flex-1 resize-none rounded-xl border border-input bg-background px-3 py-2 text-[13px] shadow-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30 scrollbar-thin"
+          className="max-h-[140px] min-h-[38px] flex-1 resize-none rounded-xl border border-input bg-background px-3 py-2 text-[13px] shadow-sm outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-muted-foreground focus:border-ring focus:bg-card focus:ring-2 focus:ring-ring/25 scrollbar-thin"
         />
 
         <Button
           type="button"
           size="icon"
-          className="h-[38px] w-[38px] rounded-xl"
+          className="h-[38px] w-[38px] rounded-xl transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 active:scale-95"
           onClick={() => void submit()}
           loading={sending}
           disabled={(!value.trim() && attachments.length === 0 && !editing) || uploading}

@@ -3,13 +3,30 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { MessageSquare, Plus, Search, X } from "lucide-react";
+import { toast } from "sonner";
+import { MoreHorizontal, MessageSquare, Plus, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { StatusBadge } from "@/components/common/task-badges";
 import { TaskWorkspace } from "@/components/tasks/task-workspace";
 import { TaskCreateDialog } from "@/components/tasks/task-create-dialog";
-import { api } from "@/lib/client/api";
+import { api, errorMessage } from "@/lib/client/api";
 import { formatRelative } from "@/lib/client/format";
 import { cn } from "@/lib/utils";
 import type {
@@ -57,6 +74,10 @@ export function TasksChatLayout({
   const [loading, setLoading] = React.useState(false);
   const [createOpen, setCreateOpen] = React.useState(searchParams.get("new") === "1");
   const [mobileShowList, setMobileShowList] = React.useState(!selectedId);
+  const [pendingDelete, setPendingDelete] = React.useState<ApiTask | null>(null);
+  const [deletingId, setDeletingId] = React.useState<string | null>(null);
+
+  const canDelete = currentUser.permissions.includes("task.delete");
 
   React.useEffect(() => { setQ(qParam); }, [qParam]);
   React.useEffect(() => { setMobileShowList(!selectedId); }, [selectedId]);
@@ -104,6 +125,32 @@ export function TasksChatLayout({
   const openTask = (id: string) => {
     updateParams({ taskId: id });
     setMobileShowList(false);
+  };
+
+  const removeTask = async () => {
+    const target = pendingDelete;
+    if (!target) return;
+    setDeletingId(target.id);
+    setPendingDelete(null);
+    try {
+      await api.delete(`/api/tasks/${target.id}`);
+      window.setTimeout(() => {
+        setList((current) => ({
+          ...current,
+          total: Math.max(0, current.total - 1),
+          items: current.items.filter((task) => task.id !== target.id),
+        }));
+      }, 180);
+      if (selectedId === target.id) updateParams({ taskId: null });
+      toast.success("Task dihapus.", {
+        description: `${target.transactionNumber} disembunyikan dari daftar.`,
+      });
+      router.refresh();
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      window.setTimeout(() => setDeletingId(null), 220);
+    }
   };
 
   const active = selectedTask && selectedMessages;
@@ -170,7 +217,20 @@ export function TasksChatLayout({
         </div>
 
         <div className={cn("scrollbar-thin min-h-0 flex-1 overflow-y-auto", loading && "opacity-60")}> 
-          {list.items.length === 0 ? (
+          {loading && list.items.length === 0 ? (
+            <div className="space-y-px" aria-busy="true" aria-label="Memuat task">
+              {[0, 1, 2, 3, 4].map((item) => (
+                <div key={item} className="flex items-start gap-3 px-4 py-3">
+                  <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-muted" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 w-3/4 animate-pulse rounded bg-muted" />
+                    <div className="h-2.5 w-1/2 animate-pulse rounded bg-muted/70" />
+                    <div className="h-4 w-20 animate-pulse rounded bg-muted/60" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : list.items.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
               <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
                 <MessageSquare className="h-5 w-5" />
@@ -180,43 +240,80 @@ export function TasksChatLayout({
             </div>
           ) : (
             <ul className="divide-y divide-border/60">
-              {list.items.map((task) => (
-                <li key={task.id}>
-                  <button
-                    onClick={() => openTask(task.id)}
+              {list.items.map((task) => {
+                const selected = selectedId === task.id;
+                return (
+                  <li
+                    key={task.id}
                     className={cn(
-                      "flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/50",
-                      selectedId === task.id && "bg-primary/[0.06] hover:bg-primary/[0.08]"
+                      "group relative overflow-hidden transition-all duration-200",
+                      deletingId === task.id && "max-h-0 -translate-x-3 opacity-0"
                     )}
                   >
-                    <span
-                      className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[11px] font-bold uppercase"
-                      style={{ backgroundColor: `${task.category?.color ?? "#6366f1"}18`, color: task.category?.color ?? "#6366f1" }}
+                    <button
+                      onClick={() => openTask(task.id)}
+                      className={cn(
+                        "relative flex w-full items-start gap-3 py-3 pl-4 pr-11 text-left transition-colors hover:bg-accent/50",
+                        selected && "bg-primary/[0.06] hover:bg-primary/[0.08]"
+                      )}
                     >
-                      {(task.category?.name ?? task.title).slice(0, 2)}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p className={cn("truncate text-[13px] font-medium", selectedId === task.id && "text-primary")}>{task.title}</p>
-                        <span className="shrink-0 text-[10px] text-muted-foreground">{formatRelative(task.lastActivityAt)}</span>
+                      <span
+                        className={cn(
+                          "absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary transition-transform duration-200",
+                          selected ? "scale-y-100" : "scale-y-0 group-hover:scale-y-100"
+                        )}
+                      />
+                      <span
+                        className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[11px] font-bold uppercase transition-transform duration-200 group-hover:scale-105"
+                        style={{ backgroundColor: `${task.category?.color ?? "#6366f1"}18`, color: task.category?.color ?? "#6366f1" }}
+                      >
+                        {(task.category?.name ?? task.title).slice(0, 2)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <p className={cn("truncate text-[13px] font-medium", selected && "text-primary")}>{task.title}</p>
+                          <span className="shrink-0 text-[10px] text-muted-foreground">{formatRelative(task.lastActivityAt)}</span>
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1.5">
+                          <span className="truncate font-mono text-[10px] text-muted-foreground">{task.transactionNumber}</span>
+                          <span className="text-muted-foreground/40">·</span>
+                          <span className="truncate text-[10.5px] text-muted-foreground">{task.assignee?.name ?? "Unassigned"}</span>
+                        </div>
+                        <div className="mt-1.5 flex items-center gap-1.5">
+                          <StatusBadge status={task.status} dot={false} className="px-1.5 py-0 text-[9px]" />
+                          {task.messageCount > 0 ? (
+                            <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                              <MessageSquare className="h-3 w-3" />{task.messageCount}
+                            </span>
+                          ) : null}
+                        </div>
                       </div>
-                      <div className="mt-0.5 flex items-center gap-1.5">
-                        <span className="truncate font-mono text-[10px] text-muted-foreground">{task.transactionNumber}</span>
-                        <span className="text-muted-foreground/40">?</span>
-                        <span className="truncate text-[10.5px] text-muted-foreground">{task.assignee?.name ?? "Unassigned"}</span>
-                      </div>
-                      <div className="mt-1.5 flex items-center gap-1.5">
-                        <StatusBadge status={task.status} dot={false} className="px-1.5 py-0 text-[9px]" />
-                        {task.messageCount > 0 ? (
-                          <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-muted-foreground">
-                            <MessageSquare className="h-3 w-3" />{task.messageCount}
-                          </span>
-                        ) : null}
-                      </div>
-                    </div>
-                  </button>
-                </li>
-              ))}
+                    </button>
+                    {canDelete ? (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Hapus task ${task.transactionNumber}`}
+                            className="absolute right-2 top-2.5 h-7 w-7 opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100 hover:text-destructive"
+                          >
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-40">
+                          <DropdownMenuItem
+                            className="text-destructive focus:text-destructive"
+                            onSelect={() => setPendingDelete(task)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" /> Hapus task
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
@@ -265,6 +362,30 @@ export function TasksChatLayout({
           </div>
         )}
       </section>
+
+      <AlertDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => { if (!open) setPendingDelete(null); }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus task ini?</AlertDialogTitle>
+            <AlertDialogDescription>
+              <span className="font-medium text-foreground">{pendingDelete?.transactionNumber}</span> akan
+              disembunyikan dari daftar dan ruang diskusi. Data tetap tersimpan sebagai arsip.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => void removeTask()}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              <Trash2 className="h-4 w-4" /> Hapus task
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <TaskCreateDialog
         open={createOpen}

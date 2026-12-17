@@ -85,12 +85,33 @@ const config: Config = {
         shimmer: {
           "100%": { transform: "translateX(100%)" },
         },
+        "message-in": {
+          from: { opacity: "0", transform: "translateY(8px) scale(0.985)" },
+          to: { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
+        "pop-in": {
+          from: { opacity: "0", transform: "scale(0.96)" },
+          to: { opacity: "1", transform: "scale(1)" },
+        },
+        "progress-grow": {
+          from: { transform: "scaleX(0)" },
+          to: { transform: "scaleX(1)" },
+        },
+        "presence-pulse": {
+          "0%, 100%": { boxShadow: "0 0 0 0 rgba(16,185,129,0.35)" },
+          "60%": { boxShadow: "0 0 0 5px rgba(16,185,129,0)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.25s ease-out",
         "slide-in": "slide-in 0.2s ease-out",
+        shimmer: "shimmer 1.6s infinite",
+        "message-in": "message-in 0.22s cubic-bezier(0.16,1,0.3,1) both",
+        "pop-in": "pop-in 0.18s cubic-bezier(0.16,1,0.3,1) both",
+        "progress-grow": "progress-grow 0.45s cubic-bezier(0.16,1,0.3,1) both",
+        "presence-pulse": "presence-pulse 2s ease-out infinite",
       },
       boxShadow: {
         soft: "0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.18)",

@@ -157,6 +157,13 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot {
+    animation: none;
+    opacity: 0.75;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

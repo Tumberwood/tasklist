@@ -304,6 +304,46 @@ export type DashboardData = {
   team: { id: string | null; name: string; avatarPath: string | null; count: number }[];
 };
 
+export type UserPerformanceReport = {
+  target: {
+    id: string;
+    name: string;
+    username: string;
+    avatarPath: string | null;
+    jobTitle: string | null;
+    role: { id: string; name: string } | null;
+    department: { id: string; name: string } | null;
+  };
+  period: {
+    month: string;
+    label: string;
+    from: string;
+    to: string;
+  };
+  summary: {
+    assigned: number;
+    completed: number;
+    notCompleted: number;
+    cancelled: number;
+    active: number;
+    completionRate: number;
+    overdueOpen: number;
+  };
+  breakdown: { status: string; count: number; percentage: number }[];
+  tasks: Array<{
+    id: string;
+    transactionNumber: string;
+    title: string;
+    status: string;
+    priority: string;
+    createdAt: string;
+    completedAt: string | null;
+    deadline: string | null;
+    category: { id: string; name: string; color: string } | null;
+    department: { id: string; name: string } | null;
+  }>;
+};
+
 export type WebhookConfig = {
   id: string;
   name: string;

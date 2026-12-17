@@ -203,6 +203,24 @@ async function main() {
   assert(dash && typeof dash.stats === "object", "Dashboard exposes stats");
   assert(Array.isArray(dash?.trend), "Dashboard exposes 14-day trend series");
 
+  // ---------------------------------------------------------------- kpi
+  section("Evaluasi KPI");
+  const now = new Date();
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const kpiRes = await admin.get(
+    `/api/reports/user-performance?userId=${encodeURIComponent(adminProfile.id)}&month=${currentMonth}`
+  );
+  const kpi = dataOf(kpiRes);
+  assert(okData(kpiRes) && kpi?.target?.id === adminProfile.id, "GET KPI report returns selected user");
+  assert(typeof kpi?.summary?.assigned === "number", "KPI report exposes assigned count");
+  assert(typeof kpi?.summary?.completionRate === "number", "KPI report exposes completion rate");
+  assert(Array.isArray(kpi?.breakdown) && kpi.breakdown.length === 8, "KPI report has status breakdown");
+  assert(Array.isArray(kpi?.tasks), "KPI report exposes task rows");
+  const kpiAnon = await anon.get(
+    `/api/reports/user-performance?userId=${encodeURIComponent(adminProfile.id)}&month=${currentMonth}`
+  );
+  assert(kpiAnon.status === 401 || kpiAnon.status === 403, "KPI API requires authentication", `got ${kpiAnon.status}`);
+
   // ---------------------------------------------------------------- tasks
   section("Tasks");
   const listRes = await admin.get("/api/tasks?page=1&pageSize=5");
