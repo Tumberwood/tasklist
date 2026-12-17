@@ -24,6 +24,37 @@ import {
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
+function playNotificationTone(ctx: AudioContext | null) {
+  if (typeof window === "undefined" || !ctx) return;
+  try {
+    if (ctx.state === "suspended") {
+      void ctx.resume().catch(() => undefined);
+    }
+    const now = ctx.currentTime;
+    const gain = ctx.createGain();
+    gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+    const osc1 = ctx.createOscillator();
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(880, now);
+    osc1.connect(gain);
+    osc1.start(now);
+    osc1.stop(now + 0.18);
+
+    const osc2 = ctx.createOscillator();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(1174.66, now + 0.12);
+    osc2.connect(gain);
+    osc2.start(now + 0.12);
+    osc2.stop(now + 0.38);
+  } catch {
+    // Autoplay restrictions or unsupported audio - ignore.
+  }
+}
+
 type NotificationItem = {
   id: string;
   type: string;
@@ -50,6 +81,35 @@ export function NotificationBell({ initialUnread = 0 }: { initialUnread?: number
   const [loading, setLoading] = React.useState(false);
   const socket = useSocket();
   const router = useRouter();
+  const audioCtxRef = React.useRef<AudioContext | null>(null);
+  const audioUnlockedRef = React.useRef(false);
+  const lastPlayedAtRef = React.useRef(0);
+
+  React.useEffect(() => {
+    const unlock = () => {
+      const AudioCtx = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      try {
+        if (!audioCtxRef.current) audioCtxRef.current = new AudioCtx();
+        void audioCtxRef.current.resume().then(() => {
+          audioUnlockedRef.current = true;
+        }).catch(() => undefined);
+      } catch {
+        // ignore
+      }
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+    window.addEventListener("pointerdown", unlock, { passive: true });
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+      const ctx = audioCtxRef.current;
+      audioCtxRef.current = null;
+      if (ctx) void ctx.close().catch(() => undefined);
+    };
+  }, []);
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -73,7 +133,14 @@ export function NotificationBell({ initialUnread = 0 }: { initialUnread?: number
   React.useEffect(() => {
     if (!socket) return;
     const handler = (payload: { count: number }) => {
-      setUnread((value) => value + (payload?.count ?? 1));
+      const increment = payload?.count ?? 1;
+      setUnread((value) => value + increment);
+      // Play a short ding for real incoming notifications; throttle bursts.
+      const now = Date.now();
+      if (audioUnlockedRef.current && document.visibilityState !== "hidden" && now - lastPlayedAtRef.current > 1200) {
+        lastPlayedAtRef.current = now;
+        playNotificationTone(audioCtxRef.current);
+      }
       if (open) void load();
     };
     socket.on("notification:new", handler);

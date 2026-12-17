@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { MoreHorizontal, MessageSquare, Plus, Search, Trash2, X } from "lucide-react";
+import { CheckCircle2, MoreHorizontal, MessageSquare, Plus, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,6 +21,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { StatusBadge } from "@/components/common/task-badges";
@@ -28,6 +33,7 @@ import { TaskWorkspace } from "@/components/tasks/task-workspace";
 import { TaskCreateDialog } from "@/components/tasks/task-create-dialog";
 import { api, errorMessage } from "@/lib/client/api";
 import { formatRelative } from "@/lib/client/format";
+import { TASK_STATUS_META, TASK_STATUSES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type {
   ApiTask,
@@ -38,6 +44,7 @@ import type {
   TaskListResponse,
 } from "@/lib/client/types";
 import type { SessionUser } from "@/types/auth";
+import { useSocket } from "@/hooks/use-socket";
 
 const SCOPES = [
   { value: "all", label: "Semua" },
@@ -76,8 +83,11 @@ export function TasksChatLayout({
   const [mobileShowList, setMobileShowList] = React.useState(!selectedId);
   const [pendingDelete, setPendingDelete] = React.useState<ApiTask | null>(null);
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
+  const [statusBusyId, setStatusBusyId] = React.useState<string | null>(null);
 
   const canDelete = currentUser.permissions.includes("task.delete");
+  const canUpdate = currentUser.permissions.includes("task.update");
+  const socket = useSocket();
 
   React.useEffect(() => { setQ(qParam); }, [qParam]);
   React.useEffect(() => { setMobileShowList(!selectedId); }, [selectedId]);
@@ -112,6 +122,29 @@ export function TasksChatLayout({
     return p.toString();
   }, [qParam, scope, status]);
 
+  const upsertTaskInList = React.useCallback((task: ApiTask) => {
+    setList((current) => {
+      const exists = current.items.some((item) => item.id === task.id);
+      const nextItems = exists
+        ? current.items.map((item) => (item.id === task.id ? { ...item, ...task } : item))
+        : [task, ...current.items];
+      nextItems.sort((a, b) => new Date(b.lastActivityAt).getTime() - new Date(a.lastActivityAt).getTime());
+      return {
+        ...current,
+        items: nextItems,
+        total: exists ? current.total : current.total + 1,
+      };
+    });
+  }, []);
+
+  const patchTaskInList = React.useCallback((taskId: string, patch: Partial<ApiTask>) => {
+    setList((current) => {
+      const items = current.items.map((item) => (item.id === taskId ? { ...item, ...patch } : item));
+      items.sort((a, b) => new Date(b.lastActivityAt).getTime() - new Date(a.lastActivityAt).getTime());
+      return { ...current, items };
+    });
+  }, []);
+
   React.useEffect(() => {
     const ctrl = new AbortController();
     setLoading(true);
@@ -122,9 +155,107 @@ export function TasksChatLayout({
     return () => ctrl.abort();
   }, [queryString]);
 
+  // Realtime: keep left list in sync (status/assignment/delete/message preview) without reload.
+  React.useEffect(() => {
+    if (!socket) return;
+
+    const onCreated = (payload: { task?: ApiTask }) => {
+      const task = payload?.task;
+      if (!task) return;
+      // Refetch so scope/status filters remain authoritative.
+      void api.get<TaskListResponse>(`/api/tasks?${queryString}`).then(setList).catch(() => {});
+    };
+    const onUpdated = (payload: { task?: Partial<ApiTask> & { id: string } }) => {
+      const task = payload?.task;
+      if (!task?.id) return;
+      patchTaskInList(task.id, task as Partial<ApiTask>);
+      // ensure ordering/visibility stays correct for filtered views
+      void api.get<TaskListResponse>(`/api/tasks?${queryString}`).then(setList).catch(() => {});
+    };
+    const onDeleted = (payload: { taskId?: string }) => {
+      const taskId = payload?.taskId;
+      if (!taskId) return;
+      setList((current) => ({
+        ...current,
+        total: Math.max(0, current.total - (current.items.some((t) => t.id === taskId) ? 1 : 0)),
+        items: current.items.filter((t) => t.id !== taskId),
+      }));
+      if (selectedId === taskId) updateParams({ taskId: null });
+    };
+    const onMessage = (payload: { taskId?: string; message?: { createdAt?: string; body?: string | null; type?: string; sender?: { name?: string } | null } }) => {
+      const taskId = payload?.taskId;
+      if (!taskId) return;
+      setList((current) => {
+        const exists = current.items.some((t) => t.id === taskId);
+        if (!exists) return current;
+        const nowIso = payload.message?.createdAt ?? new Date().toISOString();
+        const items = current.items.map((t) =>
+          t.id === taskId
+            ? {
+                ...t,
+                lastActivityAt: nowIso,
+                messageCount: (t.messageCount ?? 0) + 1,
+              }
+            : t
+        );
+        items.sort((a, b) => new Date(b.lastActivityAt).getTime() - new Date(a.lastActivityAt).getTime());
+        return { ...current, items };
+      });
+    };
+
+    socket.on("task:created", onCreated);
+    socket.on("task:updated", onUpdated);
+    socket.on("task:deleted", onDeleted);
+    socket.on("message:new", onMessage);
+    return () => {
+      socket.off("task:created", onCreated);
+      socket.off("task:updated", onUpdated);
+      socket.off("task:deleted", onDeleted);
+      socket.off("message:new", onMessage);
+    };
+  }, [socket, queryString, patchTaskInList, selectedId, updateParams]);
+
+  // Instant local update when user sends a chat message in the open workspace.
+  React.useEffect(() => {
+    const onLocalActivity = (event: Event) => {
+      const detail = (event as CustomEvent<{ taskId?: string; at?: string }>).detail;
+      const taskId = detail?.taskId;
+      if (!taskId) return;
+      const nowIso = detail.at ?? new Date().toISOString();
+      setList((current) => {
+        const exists = current.items.some((t) => t.id === taskId);
+        if (!exists) return current;
+        const items = current.items.map((t) =>
+          t.id === taskId ? { ...t, lastActivityAt: nowIso } : t
+        );
+        items.sort((a, b) => new Date(b.lastActivityAt).getTime() - new Date(a.lastActivityAt).getTime());
+        return { ...current, items };
+      });
+    };
+    window.addEventListener("taskhub:task-activity", onLocalActivity as EventListener);
+    return () => window.removeEventListener("taskhub:task-activity", onLocalActivity as EventListener);
+  }, []);
+
   const openTask = (id: string) => {
     updateParams({ taskId: id });
     setMobileShowList(false);
+  };
+
+  const changeTaskStatus = async (task: ApiTask, nextStatus: string) => {
+    if (task.status === nextStatus || statusBusyId) return;
+    setStatusBusyId(task.id);
+    try {
+      const updated = await api.post<ApiTask>(`/api/tasks/${task.id}/status`, { status: nextStatus });
+      patchTaskInList(task.id, { status: updated.status, updatedAt: updated.updatedAt, lastActivityAt: updated.lastActivityAt });
+      toast.success("Status task diperbarui.", {
+        description: `${task.transactionNumber} → ${TASK_STATUS_META[updated.status as keyof typeof TASK_STATUS_META]?.label ?? updated.status}`,
+      });
+      router.refresh();
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      setStatusBusyId(null);
+    }
   };
 
   const removeTask = async () => {
@@ -289,25 +420,50 @@ export function TasksChatLayout({
                         </div>
                       </div>
                     </button>
-                    {canDelete ? (
+                    {(canUpdate || canDelete) ? (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button
                             variant="ghost"
                             size="icon-sm"
-                            aria-label={`Hapus task ${task.transactionNumber}`}
-                            className="absolute right-2 top-2.5 h-7 w-7 opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100 hover:text-destructive"
+                            aria-label={`Aksi task ${task.transactionNumber}`}
+                            className="absolute right-2 top-2.5 h-7 w-7 opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
+                            onClick={(e) => e.stopPropagation()}
                           >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-40">
-                          <DropdownMenuItem
-                            className="text-destructive focus:text-destructive"
-                            onSelect={() => setPendingDelete(task)}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" /> Hapus task
-                          </DropdownMenuItem>
+                        <DropdownMenuContent align="end" className="w-52">
+                          {canUpdate ? (
+                            <DropdownMenuSub>
+                              <DropdownMenuSubTrigger disabled={statusBusyId === task.id}>
+                                <CheckCircle2 className="h-3.5 w-3.5" /> Ubah status
+                              </DropdownMenuSubTrigger>
+                              <DropdownMenuSubContent className="w-44">
+                                <DropdownMenuLabel className="text-[11px]">Status task</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                {TASK_STATUSES.map((statusValue) => (
+                                  <DropdownMenuItem
+                                    key={statusValue}
+                                    disabled={statusBusyId === task.id || task.status === statusValue}
+                                    onSelect={() => void changeTaskStatus(task, statusValue)}
+                                  >
+                                    <span className={cn("mr-2 inline-block h-1.5 w-1.5 rounded-full", task.status === statusValue ? "bg-primary" : "bg-muted-foreground/30")} />
+                                    {TASK_STATUS_META[statusValue].label}
+                                  </DropdownMenuItem>
+                                ))}
+                              </DropdownMenuSubContent>
+                            </DropdownMenuSub>
+                          ) : null}
+                          {canUpdate && canDelete ? <DropdownMenuSeparator /> : null}
+                          {canDelete ? (
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onSelect={() => setPendingDelete(task)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" /> Hapus task
+                            </DropdownMenuItem>
+                          ) : null}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     ) : null}
@@ -392,7 +548,13 @@ export function TasksChatLayout({
         onOpenChange={(open) => { setCreateOpen(open); if (!open) updateParams({ new: null }); }}
         options={options}
         currentUserId={currentUser.id}
-        onCreated={(task) => { setCreateOpen(false); router.push(`/tasks?taskId=${task.id}`); router.refresh(); }}
+        onCreated={(task) => {
+          setCreateOpen(false);
+          upsertTaskInList(task);
+          updateParams({ taskId: task.id, new: null });
+          setMobileShowList(false);
+          router.refresh();
+        }}
       />
     </div>
   );

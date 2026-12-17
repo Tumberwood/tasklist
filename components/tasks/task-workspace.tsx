@@ -439,6 +439,12 @@ export function TaskWorkspace({
         const el = scrollRef.current;
         if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
       });
+      // Instant left-list update (same page) without waiting for socket round-trip.
+      window.dispatchEvent(
+        new CustomEvent("taskhub:task-activity", {
+          detail: { taskId: initialTask.id, at: created.createdAt ?? new Date().toISOString() },
+        })
+      );
       return true;
     } catch (error) {
       toast.error(errorMessage(error));
