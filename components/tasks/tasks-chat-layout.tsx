@@ -270,6 +270,7 @@ export function TasksChatLayout({
         open={createOpen}
         onOpenChange={(open) => { setCreateOpen(open); if (!open) updateParams({ new: null }); }}
         options={options}
+        currentUserId={currentUser.id}
         onCreated={(task) => { setCreateOpen(false); router.push(`/tasks?taskId=${task.id}`); router.refresh(); }}
       />
     </div>

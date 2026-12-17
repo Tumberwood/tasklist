@@ -219,6 +219,9 @@ async function validateReferences(input: {
 
 export async function createTask(user: SessionUser, input: CreateTaskInput) {
   assertPermission(user, "task.create");
+  if (input.assigneeId && input.assigneeId === user.id) {
+    throw new AppError("Anda tidak bisa membuat/assign task untuk diri sendiri. Pilih assignee lain.", 422, "SELF_ASSIGN_NOT_ALLOWED");
+  }
   await validateReferences(input);
 
   const participants = new Set<string>([user.id]);
@@ -452,6 +455,9 @@ async function updateTaskWithAssignee(
 ) {
   assertPermission(user, "task.assign");
   const { assigneeId, status, ...rest } = input;
+  if (assigneeId && assigneeId === user.id) {
+    throw new AppError("Anda tidak bisa assign task ke diri sendiri. Pilih assignee lain.", 422, "SELF_ASSIGN_NOT_ALLOWED");
+  }
   const collaboratorIds = task.collaborators.map((c) => c.userId);
   void collaboratorIds;
 
@@ -652,6 +658,9 @@ export async function assignTask(
   if (!isTaskParticipant(user, task)) throw new ForbiddenError("Anda tidak memiliki akses ke task ini.");
   assertPermission(user, "task.assign");
 
+  if (assigneeId && assigneeId === user.id) {
+    throw new AppError("Anda tidak bisa assign task ke diri sendiri. Pilih assignee lain.", 422, "SELF_ASSIGN_NOT_ALLOWED");
+  }
   if (assigneeId) {
     const target = await prisma.user.findFirst({
       where: { id: assigneeId, status: "ACTIVE", deletedAt: null },

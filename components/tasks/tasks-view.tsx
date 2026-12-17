@@ -54,7 +54,7 @@ const SORTS = [
   { value: "oldest", label: "Terlama" },
 ] as const;
 
-export function TasksView() {
+export function TasksView({ currentUserId }: { currentUserId?: string } = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -351,6 +351,7 @@ export function TasksView() {
         open={createOpen}
         onOpenChange={closeCreate}
         options={options}
+        currentUserId={currentUserId}
         onCreated={(task) => router.push(`/tasks/${task.id}`)}
       />
     </div>

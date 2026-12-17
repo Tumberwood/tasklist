@@ -297,11 +297,13 @@ export function TaskDetailPanel({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={NONE}>Belum ditugaskan</SelectItem>
-                  {options?.users.map((user) => (
-                    <SelectItem key={user.id} value={user.id}>
-                      {user.name}
-                    </SelectItem>
-                  ))}
+                  {options?.users
+                    .filter((user) => user.id !== currentUser.id)
+                    .map((user) => (
+                      <SelectItem key={user.id} value={user.id}>
+                        {user.name}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </PropertyRow>

@@ -43,11 +43,13 @@ export function TaskCreateDialog({
   onOpenChange,
   options,
   onCreated,
+  currentUserId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   options: OrgOptions | null;
   onCreated?: (task: ApiTask) => void;
+  currentUserId?: string;
 }) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -217,11 +219,13 @@ export function TaskCreateDialog({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value={NONE}>Belum ditugaskan</SelectItem>
-                      {options?.users.map((user) => (
-                        <SelectItem key={user.id} value={user.id}>
-                          {user.name}
-                        </SelectItem>
-                      ))}
+                      {options?.users
+                        .filter((user) => user.id !== currentUserId)
+                        .map((user) => (
+                          <SelectItem key={user.id} value={user.id}>
+                            {user.name}
+                          </SelectItem>
+                        ))}
                     </SelectContent>
                   </Select>
                 )}
