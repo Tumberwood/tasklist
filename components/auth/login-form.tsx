@@ -19,16 +19,11 @@ type FormValues = z.infer<typeof loginSchema>;
 type DemoAccount = {
   username: string;
   password: string;
-  label: string;
 };
 
 const DEMO_ACCOUNTS: DemoAccount[] = [
-  { username: "manager", password: "Taskhub123!", label: "IT Manager" },
-  { username: "budi", password: "Taskhub123!", label: "Senior Programmer" },
-  { username: "ferry", password: "Taskhub123!", label: "Director" },
-  { username: "siti", password: "Taskhub123!", label: "IT Support" },
-  { username: "dewi", password: "Taskhub123!", label: "Finance Staff" },
-  { username: "agus", password: "Taskhub123!", label: "Marketing Specialist" },
+  { username: "ibnu", password: "Taskhub123!" },
+  { username: "imah", password: "Taskhub123!" },
 ];
 
 export function LoginForm() {
@@ -195,7 +190,6 @@ export function LoginForm() {
                 <span className="block font-mono text-[12.5px] font-medium text-[#34373D]">
                   {account.username}
                 </span>
-                <span className="block text-[11.5px] text-[#8A8D91]">{account.label}</span>
               </span>
               <span className="flex shrink-0 items-center gap-2">
                 <span className="font-mono text-[11.5px] text-[#8A8D91]">{account.password}</span>
