@@ -11,7 +11,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, errorMessage } from "@/lib/client/api";
 import { DEFAULT_THEME, THEME_PRESETS } from "@/modules/chat/schema";
 import type { ChatThemeConfig, ThemeResponse } from "@/lib/client/types";
-import { bubbleStyleFor, chatSurfaceStyle, wallpaperStyle } from "./theme-style";
+import { bubbleStyleFor, chatSurfaceStyle, resolveChatTheme, wallpaperStyle } from "./theme-style";
+import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 
 function ColorField({
@@ -98,6 +99,11 @@ export function ThemeEditor({
   const [name, setName] = React.useState(taskId ? "Tema task" : "Tema saya");
   const [activePreset, setActivePreset] = React.useState<string | null>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
+  const { theme: appTheme } = useTheme();
+  const previewConfig = React.useMemo(
+    () => resolveChatTheme(config, appTheme),
+    [config, appTheme]
+  );
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -182,7 +188,7 @@ export function ThemeEditor({
     }
   };
 
-  const wallpaper = wallpaperStyle(config);
+  const wallpaper = wallpaperStyle(previewConfig);
 
   return (
     <div className={cn("grid gap-5 lg:grid-cols-[1fr_320px]", className)}>
@@ -355,7 +361,7 @@ export function ThemeEditor({
         </p>
         <div
           className="relative flex h-[420px] flex-col gap-2 overflow-hidden rounded-2xl border p-3"
-          style={chatSurfaceStyle(config)}
+          style={chatSurfaceStyle(previewConfig)}
         >
           {wallpaper && <div className="pointer-events-none absolute inset-0" style={wallpaper} />}
           <div className="relative z-10 flex items-center gap-2 border-b border-black/5 pb-2">
@@ -363,10 +369,10 @@ export function ThemeEditor({
               T
             </span>
             <div>
-              <p className="text-[11.5px] font-semibold" style={{ color: config.otherTextColor }}>
+              <p className="text-[11.5px] font-semibold" style={{ color: previewConfig.otherTextColor }}>
                 Tim TaskHub
               </p>
-              <p className="text-[9.5px]" style={{ color: config.otherTextColor, opacity: 0.6 }}>
+              <p className="text-[9.5px]" style={{ color: previewConfig.otherTextColor, opacity: 0.6 }}>
                 online
               </p>
             </div>
@@ -374,7 +380,7 @@ export function ThemeEditor({
 
           <div className="relative z-10 flex flex-1 flex-col justify-end gap-2">
             <div className="flex">
-              <div style={bubbleStyleFor(config, false)}>
+              <div style={bubbleStyleFor(previewConfig, false)}>
                 <p style={{ opacity: 0.65, fontSize: 10 }}>Rina</p>
                 <p>Halo, progres task ini bagaimana?</p>
                 <p className="mt-1 text-right" style={{ fontSize: 9, opacity: 0.55 }}>
@@ -383,7 +389,7 @@ export function ThemeEditor({
               </div>
             </div>
             <div className="flex justify-end">
-              <div style={bubbleStyleFor(config, true)}>
+              <div style={bubbleStyleFor(previewConfig, true)}>
                 <p>Sudah selesai, siap direview hari ini.</p>
                 <p className="mt-1 flex items-center justify-end gap-1" style={{ fontSize: 9, opacity: 0.7 }}>
                   09:42 <Check className="h-2.5 w-2.5" />
@@ -391,7 +397,7 @@ export function ThemeEditor({
               </div>
             </div>
             <div className="flex">
-              <div style={bubbleStyleFor(config, false)}>
+              <div style={bubbleStyleFor(previewConfig, false)}>
                 <p>Siap, saya cek sekarang 👍</p>
               </div>
             </div>

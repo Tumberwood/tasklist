@@ -288,6 +288,19 @@ async function main() {
     const attachment = dataOf(uploadRes)?.attachments?.[0];
     assert(okData(uploadRes) && Boolean(attachment?.id), "POST attachment uploads image", `${uploadRes.status}`);
 
+    const oversizedForm = new FormData();
+    oversizedForm.append(
+      "files",
+      new Blob([Buffer.alloc(2 * 1024 * 1024 + 1)], { type: "image/png" }),
+      "too-large.png"
+    );
+    const oversizedRes = await admin.post(`/api/tasks/${taskId}/attachments`, oversizedForm);
+    assert(
+      oversizedRes.status === 413,
+      "POST attachment rejects file larger than 2 MB",
+      `got ${oversizedRes.status}`
+    );
+
     if (attachment?.id) {
       const withAttachment = await admin.post(`/api/tasks/${taskId}/messages`, {
         body: "Dengan lampiran",

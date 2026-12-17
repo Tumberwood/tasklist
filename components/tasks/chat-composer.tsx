@@ -2,10 +2,12 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { ImagePlus, Paperclip, Pencil, Send, Smile, X } from "lucide-react";
+import { AlertCircle, ImagePlus, Paperclip, Pencil, Send, Smile, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { api, errorMessage } from "@/lib/client/api";
+import { MAX_TASK_ATTACHMENT_BYTES } from "@/lib/constants";
 import { formatBytes } from "@/lib/utils";
 import type { ChatMessage, MessageAttachment } from "@/lib/client/types";
 
@@ -41,6 +43,7 @@ export function ChatComposer({
   const fileRef = React.useRef<HTMLInputElement>(null);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
   const typingTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [oversizedFiles, setOversizedFiles] = React.useState<{ name: string; size: number }[]>([]);
 
   React.useEffect(() => {
     if (editing) {
@@ -73,7 +76,17 @@ export function ChatComposer({
       toast.error("Anda tidak memiliki izin upload attachment.");
       return;
     }
-    const list = Array.from(files).slice(0, 10);
+    const selected = Array.from(files);
+    const rejected = selected.filter((file) => file.size > MAX_TASK_ATTACHMENT_BYTES);
+    const list = selected
+      .filter((file) => file.size <= MAX_TASK_ATTACHMENT_BYTES)
+      .slice(0, 10);
+
+    if (rejected.length > 0) {
+      setOversizedFiles(rejected.map((file) => ({ name: file.name, size: file.size })));
+    }
+    if (list.length === 0) return;
+
     setUploading(true);
     try {
       const formData = new FormData();
@@ -289,6 +302,33 @@ export function ChatComposer({
           {sending ? null : editing ? <Pencil className="h-4 w-4" /> : <Send className="h-4 w-4" />}
         </Button>
       </div>
+
+      <Dialog
+        open={oversizedFiles.length > 0}
+        onOpenChange={(open) => { if (!open) setOversizedFiles([]); }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <AlertCircle className="h-5 w-5 shrink-0" /> Ukuran file terlalu besar
+            </DialogTitle>
+            <DialogDescription>
+              Setiap lampiran maksimal 2 MB. File berikut tidak dikirim:
+            </DialogDescription>
+          </DialogHeader>
+          <ul className="space-y-1.5 rounded-lg bg-muted/50 p-3 text-[12px]">
+            {oversizedFiles.map((file) => (
+              <li key={`${file.name}-${file.size}`} className="flex items-center justify-between gap-3">
+                <span className="min-w-0 truncate font-medium">{file.name}</span>
+                <span className="shrink-0 text-destructive">{formatBytes(file.size)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex justify-end">
+            <Button onClick={() => setOversizedFiles([])}>Mengerti</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

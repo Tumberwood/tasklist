@@ -29,7 +29,8 @@ import { MessageBubble } from "./message-bubble";
 import { ChatComposer } from "./chat-composer";
 import { TaskDetailPanel } from "./task-detail-panel";
 import { ThemeEditor } from "@/components/chat/theme-editor";
-import { chatSurfaceStyle, wallpaperStyle } from "@/components/chat/theme-style";
+import { chatSurfaceStyle, resolveChatTheme, wallpaperStyle } from "@/components/chat/theme-style";
+import { useTheme } from "@/components/theme-provider";
 import { useTaskRoom } from "@/hooks/use-socket";
 import { api, errorMessage } from "@/lib/client/api";
 import { formatDayLabel, formatRelative, formatTime, isSameDay } from "@/lib/client/format";
@@ -133,6 +134,11 @@ export function TaskWorkspace({
   const [messages, setMessages] = React.useState<ChatMessage[]>(initialMessages.messages);
   const [hasMore, setHasMore] = React.useState(initialMessages.hasMore);
   const [theme, setTheme] = React.useState<ChatThemeConfig>(initialTheme);
+  const { theme: appTheme } = useTheme();
+  const effectiveTheme = React.useMemo(
+    () => resolveChatTheme(theme, appTheme),
+    [theme, appTheme]
+  );
   const [replyTo, setReplyTo] = React.useState<ChatMessage | null>(null);
   const [editing, setEditing] = React.useState<ChatMessage | null>(null);
   const [loadingOlder, setLoadingOlder] = React.useState(false);
@@ -527,7 +533,7 @@ export function TaskWorkspace({
   const otherCount = messages[0]?.otherParticipantCount ?? initialMessages.otherParticipantCount;
   const participantCount = otherCount + 1;
   const pinnedLatest = pinned.length > 0 ? pinned[pinned.length - 1] : null;
-  const wallpaper = wallpaperStyle(theme);
+  const wallpaper = wallpaperStyle(effectiveTheme);
 
   return (
     <div className={cn("flex flex-col", embedded ? "h-full min-h-0" : "h-[calc(100vh-7.5rem)] min-h-[580px]")}>
@@ -763,7 +769,7 @@ export function TaskWorkspace({
             ref={scrollRef}
             onScroll={onScroll}
             className="scrollbar-thin relative min-h-0 flex-1 overflow-y-auto"
-            style={chatSurfaceStyle(theme)}
+            style={chatSurfaceStyle(effectiveTheme)}
           >
             {wallpaper ? (
               <div className="pointer-events-none absolute inset-0" style={wallpaper} />
@@ -815,7 +821,7 @@ export function TaskWorkspace({
                       <MessageBubble
                         message={message}
                         mine={message.sender?.id === currentUser.id}
-                        theme={theme}
+                        theme={effectiveTheme}
                         canDelete={canDelete}
                         onReply={(target) => {
                           setEditing(null);

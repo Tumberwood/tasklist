@@ -1,3 +1,6 @@
+/** Chat attachment limit enforced on both client and server. */
+export const MAX_TASK_ATTACHMENT_BYTES = 2 * 1024 * 1024;
+
 export const TASK_STATUSES = [
   "OPEN",
   "ASSIGNED",

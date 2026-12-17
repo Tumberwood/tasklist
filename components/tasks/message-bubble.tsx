@@ -4,6 +4,8 @@ import * as React from "react";
 import {
   Check,
   CheckCheck,
+  ChevronLeft,
+  ChevronRight,
   Download,
   FileText,
   Pencil,
@@ -11,8 +13,10 @@ import {
   Reply,
   SmilePlus,
   Trash2,
+  X,
 } from "lucide-react";
 import { UserAvatar } from "@/components/ui/avatar";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatBytes } from "@/lib/utils";
 import { formatTime } from "@/lib/client/format";
@@ -47,6 +51,28 @@ export function MessageBubble({
   highlighted?: boolean;
   entering?: boolean;
 }) {
+  const [previewIndex, setPreviewIndex] = React.useState<number | null>(null);
+  const imageCount = message.attachments.filter((item) => item.mimeType.startsWith("image/")).length;
+
+  React.useEffect(() => {
+    if (previewIndex === null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setPreviewIndex((current) =>
+          current === null ? null : (current - 1 + imageCount) % imageCount
+        );
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setPreviewIndex((current) =>
+          current === null ? null : (current + 1) % imageCount
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [previewIndex, imageCount]);
+
   if (message.type === "SYSTEM") {
     return (
       <div className="my-2 flex justify-center motion-safe:animate-fade-in">
@@ -65,6 +91,7 @@ export function MessageBubble({
   const files = message.attachments.filter(
     (attachment) => !attachment.mimeType.startsWith("image/")
   );
+  const activeImage = previewIndex !== null ? images[previewIndex] : null;
 
   return (
     <div
@@ -118,22 +145,22 @@ export function MessageBubble({
                   images.length === 1 ? "grid-cols-1" : "grid-cols-2"
                 )}
               >
-                {images.map((image) => (
-                  <a
+                {images.map((image, index) => (
+                  <button
                     key={image.id}
-                    href={`/api/attachments/${image.id}?mode=inline`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="block overflow-hidden rounded-lg bg-black/5"
+                    type="button"
+                    onClick={() => setPreviewIndex(index)}
+                    aria-label={`Pratinjau ${image.originalName}`}
+                    className="relative block overflow-hidden rounded-lg bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={`/api/attachments/${image.id}?mode=inline`}
                       alt={image.originalName}
-                      className="max-h-[260px] w-full object-cover"
+                      className="max-h-[260px] w-full object-cover transition-transform duration-200 hover:scale-[1.02]"
                       loading="lazy"
                     />
-                  </a>
+                  </button>
                 ))}
               </div>
             ) : null}
@@ -271,6 +298,95 @@ export function MessageBubble({
         {hasAttachments && !message.body ? (
           <span className="mt-1 text-[9px] text-foreground/40">{message.attachments.length} lampiran</span>
         ) : null}
+
+        <Dialog
+          open={activeImage !== null}
+          onOpenChange={(open) => { if (!open) setPreviewIndex(null); }}
+        >
+          <DialogContent
+            hideClose
+            className="flex h-[92vh] max-w-[92vw] flex-col overflow-hidden border-0 bg-[#0b141a] p-0 text-white shadow-none sm:max-w-[960px]"
+          >
+            <DialogTitle className="sr-only">Pratinjau gambar</DialogTitle>
+            <DialogDescription className="sr-only">
+              {activeImage?.originalName ?? "Gambar lampiran"}
+            </DialogDescription>
+
+            <div className="flex shrink-0 items-center gap-3 border-b border-white/10 bg-[#111b21] px-4 py-3">
+              {message.sender ? (
+                <UserAvatar user={message.sender} className="h-9 w-9 shrink-0" />
+              ) : (
+                <span className="h-9 w-9 shrink-0 rounded-full bg-white/10" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-medium">{message.sender?.name ?? "Sistem"}</p>
+                <p className="truncate text-[10.5px] text-white/55">
+                  {activeImage?.originalName} · {formatTime(message.createdAt)}
+                </p>
+              </div>
+              {images.length > 1 ? (
+                <span className="shrink-0 rounded-full bg-white/10 px-2 py-1 text-[10.5px] tabular-nums">
+                  {(previewIndex ?? 0) + 1} / {images.length}
+                </span>
+              ) : null}
+              {activeImage ? (
+                <a
+                  href={`/api/attachments/${activeImage.id}`}
+                  download={activeImage.originalName}
+                  aria-label="Unduh gambar"
+                  title="Unduh gambar"
+                  className="rounded-full p-2 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  <Download className="h-4 w-4" />
+                </a>
+              ) : null}
+              <button
+                onClick={() => setPreviewIndex(null)}
+                aria-label="Tutup pratinjau"
+                className="rounded-full p-2 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="relative flex min-h-0 flex-1 items-center justify-center bg-[#0b141a] p-3 sm:p-6">
+              {activeImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={`/api/attachments/${activeImage.id}?mode=inline`}
+                  alt={activeImage.originalName}
+                  className="max-h-full max-w-full object-contain"
+                />
+              ) : null}
+              {images.length > 1 ? (
+                <>
+                  <button
+                    onClick={() =>
+                      setPreviewIndex((current) =>
+                        current === null ? null : (current - 1 + images.length) % images.length
+                      )
+                    }
+                    aria-label="Gambar sebelumnya"
+                    className="absolute left-2 rounded-full bg-black/45 p-2 text-white transition-colors hover:bg-black/70 sm:left-4"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    onClick={() =>
+                      setPreviewIndex((current) =>
+                        current === null ? null : (current + 1) % images.length
+                      )
+                    }
+                    aria-label="Gambar berikutnya"
+                    className="absolute right-2 rounded-full bg-black/45 p-2 text-white transition-colors hover:bg-black/70 sm:right-4"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              ) : null}
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

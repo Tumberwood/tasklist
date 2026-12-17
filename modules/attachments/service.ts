@@ -1,6 +1,7 @@
 import type { AttachmentKind, Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { assertPermission } from "@/lib/auth/guard";
+import { MAX_TASK_ATTACHMENT_BYTES } from "@/lib/constants";
 import { AppError, ForbiddenError, NotFoundError } from "@/lib/errors";
 import { saveUpload } from "@/lib/storage";
 import { assertTaskAccess } from "@/modules/tasks/access";
@@ -42,7 +43,11 @@ export async function uploadTaskAttachments(user: SessionUser, taskId: string, f
 
   const created: AttachmentRecord[] = [];
   for (const file of files) {
-    const saved = await saveUpload(file, { category: "uploads", allowed: "any" });
+    const saved = await saveUpload(file, {
+      category: "uploads",
+      allowed: "any",
+      maxBytes: MAX_TASK_ATTACHMENT_BYTES,
+    });
     const record = await prisma.taskMessageAttachment.create({
       data: {
         taskId,
