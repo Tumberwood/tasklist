@@ -88,7 +88,68 @@
   }
 }
 
+@keyframes auth-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+@keyframes auth-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(1.5deg);
+  }
+}
+@keyframes auth-float-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0);
+  }
+}
+@keyframes auth-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  33% {
+    transform: translate3d(6px, -8px, 0);
+  }
+  66% {
+    transform: translate3d(-4px, 4px, 0);
+  }
+}
+
 @layer utilities {
+  .auth-float {
+    animation: auth-float 8s ease-in-out infinite;
+  }
+  .auth-float-slow {
+    animation: auth-float-slow 11s ease-in-out infinite;
+  }
+  .auth-float-reverse {
+    animation: auth-float-reverse 9s ease-in-out infinite;
+  }
+  .auth-drift {
+    animation: auth-drift 14s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .auth-float,
+    .auth-float-slow,
+    .auth-float-reverse,
+    .auth-drift {
+      animation: none !important;
+    }
+  }
+
   .scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
