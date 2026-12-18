@@ -140,7 +140,7 @@ export function DashboardContent({ data, user }: { data: DashboardData; user: Se
           value={stats.total}
           hint={`${stats.open + stats.inProgress} sedang berjalan`}
           icon={ListTodo}
-          tone="bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300"
+          tone="bg-violet-50 text-violet-600 dark:bg-violet-950/40 dark:text-violet-300"
           href="/tasks"
         />
         <StatCard

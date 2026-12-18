@@ -259,7 +259,7 @@ export function UserPerformanceView({
               value={summary.assigned}
               hint={`Dibuat pada ${report.period.label}`}
               icon={ListChecks}
-              tone="bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300"
+              tone="bg-violet-50 text-violet-600 dark:bg-violet-950/40 dark:text-violet-300"
               index={0}
             />
             <MetricCard

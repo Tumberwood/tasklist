@@ -26,9 +26,9 @@ const ACTION_META: Record<
   { icon: React.ComponentType<{ className?: string }>; tone: string; verb: string }
 > = {
   "task.created": { icon: Circle, tone: "text-sky-600 bg-sky-50 dark:bg-sky-950 dark:text-sky-300", verb: "membuat task" },
-  "task.updated": { icon: Pencil, tone: "text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-300", verb: "memperbarui task" },
-  "task.assigned": { icon: UserPlus, tone: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950 dark:text-indigo-300", verb: "menugaskan task" },
-  "task.reassigned": { icon: Repeat, tone: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950 dark:text-indigo-300", verb: "mengganti assignee" },
+  "task.updated": { icon: Pencil, tone: "text-slate-600 bg-slate-100 dark:bg-neutral-800 dark:text-neutral-300", verb: "memperbarui task" },
+  "task.assigned": { icon: UserPlus, tone: "text-violet-600 bg-violet-50 dark:bg-violet-950/40 dark:text-violet-300", verb: "menugaskan task" },
+  "task.reassigned": { icon: Repeat, tone: "text-violet-600 bg-violet-50 dark:bg-violet-950/40 dark:text-violet-300", verb: "mengganti assignee" },
   "task.unassigned": { icon: UserMinus, tone: "text-amber-600 bg-amber-50 dark:bg-amber-950 dark:text-amber-300", verb: "melepas assignee" },
   "task.status_changed": { icon: Clock, tone: "text-amber-600 bg-amber-50 dark:bg-amber-950 dark:text-amber-300", verb: "mengubah status" },
   "task.completed": { icon: CheckCircle2, tone: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950 dark:text-emerald-300", verb: "menyelesaikan task" },
@@ -43,7 +43,7 @@ const ACTION_META: Record<
   "message.attachment": { icon: FileUp, tone: "text-sky-600 bg-sky-50 dark:bg-sky-950 dark:text-sky-300", verb: "mengirim attachment" },
   "message.deleted": { icon: Trash2, tone: "text-rose-600 bg-rose-50 dark:bg-rose-950 dark:text-rose-300", verb: "menghapus pesan" },
   "message.pinned": { icon: Pin, tone: "text-amber-600 bg-amber-50 dark:bg-amber-950 dark:text-amber-300", verb: "menyematkan pesan" },
-  "message.unpinned": { icon: Pin, tone: "text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-300", verb: "melepas pin pesan" },
+  "message.unpinned": { icon: Pin, tone: "text-slate-600 bg-slate-100 dark:bg-neutral-800 dark:text-neutral-300", verb: "melepas pin pesan" },
 };
 
 export function ActivityList({
@@ -71,7 +71,7 @@ export function ActivityList({
         const meta =
           ACTION_META[item.action] ?? {
             icon: Activity,
-            tone: "text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-300",
+            tone: "text-slate-600 bg-slate-100 dark:bg-neutral-800 dark:text-neutral-300",
             verb: item.action.replace(/[._]/g, " "),
           };
         const Icon = meta.icon;

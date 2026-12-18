@@ -31,29 +31,29 @@
   }
 
   .dark {
-    --background: 222 47% 7%;
-    --foreground: 210 20% 96%;
-    --card: 222 40% 10%;
-    --card-foreground: 210 20% 96%;
-    --popover: 222 40% 10%;
-    --popover-foreground: 210 20% 96%;
-    --primary: 243 75% 64%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 15%;
-    --secondary-foreground: 210 20% 96%;
-    --muted: 217 33% 15%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 20% 96%;
-    --destructive: 0 62% 50%;
+    --background: 0 0% 9%;
+    --foreground: 0 0% 94%;
+    --card: 0 0% 13%;
+    --card-foreground: 0 0% 94%;
+    --popover: 0 0% 16%;
+    --popover-foreground: 0 0% 94%;
+    --primary: 255 92% 76%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 16%;
+    --secondary-foreground: 0 0% 94%;
+    --muted: 0 0% 16%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 0 0% 16%;
+    --accent-foreground: 0 0% 94%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 217 33% 18%;
-    --input: 217 33% 18%;
-    --ring: 243 75% 64%;
-    --sidebar: 224 45% 8%;
-    --sidebar-foreground: 210 20% 92%;
-    --sidebar-muted: 215 20% 60%;
-    --sidebar-accent: 223 40% 14%;
+    --border: 0 0% 21%;
+    --input: 0 0% 21%;
+    --ring: 255 92% 76%;
+    --sidebar: 0 0% 11%;
+    --sidebar-foreground: 0 0% 94%;
+    --sidebar-muted: 240 5% 65%;
+    --sidebar-accent: 0 0% 16%;
   }
 
   * {
