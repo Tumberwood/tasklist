@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { RegisterForm } from "@/components/auth/register-form";
 
 export const metadata: Metadata = { title: "Daftar" };
 
 export default function RegisterPage() {
-  return <RegisterForm />;
+  // Rendered by AuthShell for a seamless login/register transition.
+  return null;
 }
