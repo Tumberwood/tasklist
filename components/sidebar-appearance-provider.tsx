@@ -10,7 +10,7 @@ type SidebarAppearanceContextValue = {
   config: SidebarThemeConfig;
   savedConfig: SidebarThemeConfig;
   setConfig: React.Dispatch<React.SetStateAction<SidebarThemeConfig>>;
-  save: (next?: SidebarThemeConfig) => Promise<void>;
+  save: (next?: SidebarThemeConfig, opts?: { silent?: boolean }) => Promise<void>;
   reset: () => Promise<void>;
   saving: boolean;
   loading: boolean;
@@ -45,14 +45,14 @@ export function SidebarAppearanceProvider({ children }: { children: React.ReactN
     };
   }, []);
 
-  const save = React.useCallback(async (next?: SidebarThemeConfig) => {
+  const save = React.useCallback(async (next?: SidebarThemeConfig, opts?: { silent?: boolean }) => {
     const payload = normalizeSidebarConfig(next ?? config);
     setSaving(true);
     try {
       await api.put("/api/sidebar-theme", { name: "Sidebar Theme", config: payload });
       setSavedConfig(payload);
       setConfig(payload);
-      toast.success("Tampilan sidebar disimpan.");
+      if (!opts?.silent) toast.success("Tampilan sidebar disimpan.");
     } catch (error) {
       toast.error(errorMessage(error));
       throw error;

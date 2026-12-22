@@ -84,7 +84,7 @@ function AppShellInner({
     if (!appearance) return;
     const next = { ...config, pinned: !pinned };
     appearance.setConfig(next);
-    void appearance.save(next).catch(() => { appearance.setConfig(config); });
+    void appearance.save(next, { silent: true }).catch(() => { appearance.setConfig(config); });
   };
 
   const title = PAGE_TITLES[pathname] ?? (pathname.startsWith("/tasks/") ? "Task Detail" : "TaskHub");
