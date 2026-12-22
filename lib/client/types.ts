@@ -415,6 +415,8 @@ export type WebhookEvent = {
 export type SidebarThemeConfig = {
   v: 2;
   pinned: boolean;
+  iconSizeCollapsed: number;
+  iconSizeExpanded: number;
   light: SidebarPalette;
   dark: SidebarPalette;
 };

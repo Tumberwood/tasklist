@@ -1,18 +1,7 @@
 ﻿"use client";
 
 import * as React from "react";
-import { toast } from "sonner";
-import {
-  Check,
-  Paintbrush,
-  RotateCcw,
-  Save,
-  SlidersHorizontal,
-  Sparkles,
-  Sun,
-  Moon,
-  Pin,
-} from "lucide-react";
+import { Check, Moon, Paintbrush, Pin, RotateCcw, Save, SlidersHorizontal, Sparkles, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,7 +15,6 @@ import {
   DEFAULT_SIDEBAR_LIGHT,
   SIDEBAR_PRESETS,
   type SidebarPalette,
-  type SidebarThemeConfig,
 } from "@/modules/sidebar/schema";
 import { sidebarRootStyle } from "@/modules/sidebar/style";
 import { Logo } from "@/components/layout/logo";
@@ -34,17 +22,7 @@ import { LayoutDashboard, ListTodo, Bell, UserRound, ChevronRight } from "lucide
 
 type Mode = "light" | "dark";
 
-function ColorField({
-  label,
-  value,
-  onChange,
-  hint,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  hint?: string;
-}) {
+function ColorField({ label, value, onChange, hint }: { label: string; value: string; onChange: (value: string) => void; hint?: string }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
@@ -73,38 +51,34 @@ function ColorField({
   );
 }
 
-function SliderField({
-  label,
-  value,
-  min,
-  max,
-  step = 1,
-  suffix,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step?: number;
-  suffix?: string;
-  onChange: (value: number) => void;
-}) {
+function SliderField({ label, value, min, max, step = 1, suffix, onChange }: { label: string; value: number; min: number; max: number; step?: number; suffix?: string; onChange: (value: number) => void }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
         <Label className="text-[12px] text-muted-foreground">{label}</Label>
-        <span className="text-[11.5px] font-medium tabular-nums">
-          {value}
-          {suffix ?? ""}
-        </span>
+        <span className="text-[11.5px] font-medium tabular-nums">{value}{suffix ?? ""}</span>
       </div>
       <Slider value={[value]} min={min} max={max} step={step} onValueChange={(next) => onChange(next[0])} />
     </div>
   );
 }
 
-function MiniSidebarPreview({ palette }: { palette: SidebarPalette }) {
+function SizePresetButton({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "rounded-lg border px-3 py-1.5 text-[11px] font-medium transition-colors",
+        active ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-accent hover:text-foreground"
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
+function MiniSidebarPreview({ palette, iconExpanded, iconCollapsed }: { palette: SidebarPalette; iconExpanded: number; iconCollapsed: number }) {
   const style = sidebarRootStyle(palette);
   const border = "rgba(var(--sb-border), var(--sb-border-opacity))";
   const muted = "var(--sb-muted)";
@@ -133,7 +107,7 @@ function MiniSidebarPreview({ palette }: { palette: SidebarPalette }) {
             return (
               <div key={item.label} className="relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[11px] font-medium" style={{ backgroundColor: item.active ? "rgba(var(--sb-active-bg-rgb), 0.18)" : "transparent", color: item.active ? "var(--sb-active-text)" : "rgba(var(--sb-text-rgb), 0.82)" }}>
                 {item.active ? <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full" style={{ backgroundColor: "var(--sb-accent)" }} /> : null}
-                <Icon className="h-3.5 w-3.5" style={{ color: item.active ? "var(--sb-accent)" : "var(--sb-icon)" }} />
+                <Icon style={{ width: iconExpanded, height: iconExpanded, color: item.active ? "var(--sb-accent)" : "var(--sb-icon)" }} />
                 <span className="flex-1 truncate">{item.label}</span>
                 {item.badge ? (
                   <span className="flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[8px] font-semibold" style={{ backgroundColor: "var(--sb-active-bg)", color: "var(--sb-active-text)" }}>{item.badge}</span>
@@ -163,7 +137,7 @@ function MiniSidebarPreview({ palette }: { palette: SidebarPalette }) {
             const Icon = item.icon;
             return (
               <div key={item.label} className="relative flex h-8 w-8 items-center justify-center rounded-xl" style={{ backgroundColor: item.active ? "rgba(var(--sb-active-bg-rgb), 0.18)" : "transparent" }}>
-                <Icon className="h-3.5 w-3.5" style={{ color: item.active ? "var(--sb-accent)" : "var(--sb-icon)" }} />
+                <Icon style={{ width: iconCollapsed, height: iconCollapsed, color: item.active ? "var(--sb-accent)" : "var(--sb-icon)" }} />
                 {item.badge ? <span className="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 text-[7px] font-semibold" style={{ backgroundColor: "var(--sb-active-bg)", color: "var(--sb-active-text)" }}>{item.badge}</span> : null}
               </div>
             );
@@ -176,6 +150,12 @@ function MiniSidebarPreview({ palette }: { palette: SidebarPalette }) {
   );
 }
 
+const ICON_PRESETS = {
+  small: { collapsed: 18, expanded: 16 },
+  medium: { collapsed: 20, expanded: 18 },
+  large: { collapsed: 24, expanded: 22 },
+} as const;
+
 export function SidebarAppearanceEditor() {
   const { config, setConfig, save, reset, saving, loading, dirty } = useSidebarAppearance();
   const [editMode, setEditMode] = React.useState<Mode>("dark");
@@ -186,6 +166,10 @@ export function SidebarAppearanceEditor() {
       ...current,
       [editMode]: { ...current[editMode], ...values, presetId: values.presetId ?? null },
     }));
+  };
+
+  const patchRoot = (values: Partial<typeof config>) => {
+    setConfig((current) => ({ ...current, ...values }));
   };
 
   const applyPreset = (presetId: string) => {
@@ -212,6 +196,9 @@ export function SidebarAppearanceEditor() {
     setConfig(DEFAULT_SIDEBAR_CONFIG);
   };
 
+  const iconPresetActive = (key: keyof typeof ICON_PRESETS) =>
+    config.iconSizeCollapsed === ICON_PRESETS[key].collapsed && config.iconSizeExpanded === ICON_PRESETS[key].expanded;
+
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-5">
@@ -219,7 +206,7 @@ export function SidebarAppearanceEditor() {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card/50 p-3">
           <div>
             <p className="text-[13px] font-semibold">Konfigurasi per mode</p>
-            <p className="text-[11px] text-muted-foreground">Atur tampilan terpisah untuk Light mode dan Dark mode.</p>
+            <p className="text-[11px] text-muted-foreground">Atur tampilan terpisah untuk Light mode dan Dark mode. Light mode menggunakan warna tema yang lembut (bukan putih polos).</p>
           </div>
           <Tabs value={editMode} onValueChange={(v) => setEditMode(v as Mode)}>
             <TabsList>
@@ -234,7 +221,7 @@ export function SidebarAppearanceEditor() {
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-primary" />
             <div>
-              <p className="text-[13px] font-semibold">Preset premium</p>
+              <p className="text-[13px] font-semibold">Preset warna</p>
               <p className="text-[11px] text-muted-foreground">Terapkan ke Light & Dark sekaligus, lalu sesuaikan detail.</p>
             </div>
           </div>
@@ -333,6 +320,25 @@ export function SidebarAppearanceEditor() {
           </section>
         </div>
 
+        {/* Icon size */}
+        <section className="space-y-4 rounded-xl border p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-[12px] font-semibold">Ukuran ikon</p>
+              <p className="text-[11px] text-muted-foreground">Atur ukuran ikon terpisah untuk mode collapsed dan expanded. Perubahan terlihat langsung di preview.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <SizePresetButton label="Small" active={iconPresetActive("small")} onClick={() => patchRoot({ iconSizeCollapsed: ICON_PRESETS.small.collapsed, iconSizeExpanded: ICON_PRESETS.small.expanded })} />
+              <SizePresetButton label="Medium" active={iconPresetActive("medium")} onClick={() => patchRoot({ iconSizeCollapsed: ICON_PRESETS.medium.collapsed, iconSizeExpanded: ICON_PRESETS.medium.expanded })} />
+              <SizePresetButton label="Large" active={iconPresetActive("large")} onClick={() => patchRoot({ iconSizeCollapsed: ICON_PRESETS.large.collapsed, iconSizeExpanded: ICON_PRESETS.large.expanded })} />
+            </div>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <SliderField label="Collapsed (rail)" value={config.iconSizeCollapsed} min={16} max={28} suffix="px" onChange={(v) => patchRoot({ iconSizeCollapsed: v })} />
+            <SliderField label="Expanded (panel)" value={config.iconSizeExpanded} min={16} max={28} suffix="px" onChange={(v) => patchRoot({ iconSizeExpanded: v })} />
+          </div>
+        </section>
+
         <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card/50 p-3">
           <Button onClick={() => void save()} loading={saving} disabled={loading || (!dirty && !saving)}>
             {saving ? null : <Save className="h-4 w-4" />}
@@ -344,7 +350,7 @@ export function SidebarAppearanceEditor() {
           </Button>
           <div className="ml-auto flex items-center gap-2 text-[11px] text-muted-foreground">
             <Pin className="h-3.5 w-3.5" />
-            <span>Pin sidebar: {config.pinned ? "aktif" : "mati"} (diatur dari sidebar/header)</span>
+            <span>Sidebar {config.pinned ? "terbuka (pinned)" : "ringkas (collapsed)"} — toggle dari sidebar/header.</span>
           </div>
         </div>
         <p className="text-[11px] text-muted-foreground">
@@ -358,9 +364,9 @@ export function SidebarAppearanceEditor() {
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Live preview</p>
           <span className="rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground">{editMode} mode</span>
         </div>
-        <MiniSidebarPreview palette={palette} />
+        <MiniSidebarPreview palette={palette} iconExpanded={config.iconSizeExpanded} iconCollapsed={config.iconSizeCollapsed} />
         <p className="mt-3 text-[10.5px] text-muted-foreground">
-          Preview menampilkan mode expanded dan collapsed (pill). Hover di desktop akan membuka sidebar; gunakan pin untuk menguncinya tetap terbuka.
+          Preview menampilkan mode expanded dan collapsed (pill). Di desktop, sidebar tetap ringkas saat hover; buka/tutup hanya lewat tombol toggle.
         </p>
       </div>
     </div>

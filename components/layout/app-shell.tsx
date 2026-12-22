@@ -53,14 +53,13 @@ function AppShellInner({
   const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
-  const [hovered, setHovered] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
-  const closeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const appearance = useSidebarAppearanceOptional();
   const config = appearance?.config ?? DEFAULT_SIDEBAR_CONFIG;
   const palette = theme === "dark" ? (config.dark ?? DEFAULT_SIDEBAR_DARK) : (config.light ?? DEFAULT_SIDEBAR_LIGHT);
   const pinned = config.pinned ?? false;
-  const expanded = pinned || hovered;
+  // Collapsed by default on desktop; expands only via manual toggle/pin (no hover-expand).
+  const expanded = pinned;
 
   React.useEffect(() => { setMobileOpen(false); }, [pathname]);
 
@@ -69,18 +68,8 @@ function AppShellInner({
     return () => cancelAnimationFrame(t);
   }, []);
 
-  const clearCloseTimer = () => {
-    if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; }
-  };
-  const openHover = () => { clearCloseTimer(); setHovered(true); };
-  const closeHover = () => {
-    clearCloseTimer();
-    // small delay prevents flicker when crossing gaps/subpixels
-    closeTimer.current = setTimeout(() => setHovered(false), 120);
-  };
-  React.useEffect(() => () => clearCloseTimer(), []);
 
-  const togglePin = () => {
+  const toggleExpanded = () => {
     if (!appearance) return;
     const next = { ...config, pinned: !pinned };
     appearance.setConfig(next);
@@ -102,23 +91,15 @@ function AppShellInner({
   };
 
   const sidebarStyle = sidebarRootStyle(palette);
-  // When pinned, reserve space. When only hover-expanded, overlay (no layout shift).
-  const reserved = pinned; // hover-expand overlays content to avoid layout shift
+  // Always reserve only the compact rail space; expanded panel overlays to avoid layout shift.
+  const reserved = false;
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Desktop morphing sidebar (hover to expand, pin to keep) */}
+      {/* Desktop morphing sidebar (manual toggle; no hover-expand) */}
       <aside
-        onPointerEnter={openHover}
-        onPointerLeave={closeHover}
-        onFocusCapture={openHover}
-        onBlurCapture={(e) => {
-          // collapse on keyboard focus leaving the sidebar (unless pinned)
-          const next = e.relatedTarget as Node | null;
-          if (!next || !e.currentTarget.contains(next)) closeHover();
-        }}
         className={cn(
-          "group/sidebar fixed z-40 hidden lg:flex lg:flex-col",
+          "group/sidebar fixed z-40 hidden lg:flex lg:flex-col overflow-hidden",
           "transition-[width,height,top,left,border-radius,box-shadow,transform,opacity] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           "left-3 top-3 h-[calc(100vh-1.5rem)]",
           expanded ? "w-[256px] rounded-[22px]" : "w-[84px] rounded-[28px]",
@@ -137,7 +118,8 @@ function AppShellInner({
           unread={unread}
           collapsed={!expanded}
           pinned={pinned}
-          onTogglePin={togglePin}
+          onTogglePin={toggleExpanded}
+          onToggleCollapse={toggleExpanded}
         />
       </aside>
 
@@ -157,14 +139,14 @@ function AppShellInner({
             >
               <SheetTitle className="sr-only">Navigasi</SheetTitle>
               <div className="h-full" style={sidebarStyle}>
-                <SidebarContent user={user} unread={unread} onNavigate={() => setMobileOpen(false)} pinned={pinned} onTogglePin={togglePin} />
+                <SidebarContent user={user} unread={unread} onNavigate={() => setMobileOpen(false)} pinned={pinned} onTogglePin={toggleExpanded} onToggleCollapse={toggleExpanded} />
               </div>
             </SheetContent>
           </Sheet>
 
           <div className="hidden min-w-0 items-center gap-2 lg:flex">
-            <Button variant="ghost" size="icon" onClick={togglePin} aria-label={pinned ? "Lepas pin sidebar" : "Pin sidebar"} className="text-muted-foreground" title={pinned ? "Unpin sidebar" : "Pin sidebar open"}>
-              {pinned ? <PanelLeftClose className="h-[18px] w-[18px]" /> : <PanelLeftOpen className="h-[18px] w-[18px]" />}
+            <Button variant="ghost" size="icon" onClick={toggleExpanded} aria-label={expanded ? "Ciutkan sidebar" : "Buka sidebar"} className="text-muted-foreground" title={expanded ? "Collapse sidebar" : "Expand sidebar"}>
+              {expanded ? <PanelLeftClose className="h-[18px] w-[18px]" /> : <PanelLeftOpen className="h-[18px] w-[18px]" />}
             </Button>
             <p className="truncate text-[15px] font-semibold tracking-tight">{title}</p>
           </div>

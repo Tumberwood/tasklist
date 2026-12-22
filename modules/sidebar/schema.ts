@@ -19,53 +19,53 @@ export const sidebarPaletteSchema = z.object({
   accentColor: z.string().regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/).default("#8b7cf8"),
   borderColor: z.string().regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/).default("#ffffff"),
   borderOpacity: z.number().min(0).max(30).default(10),
-  presetId: z.string().max(40).nullable().default("midnight"),
+  presetId: z.string().max(40).nullable().default("royal-indigo"),
 });
 
 export type SidebarPalette = z.infer<typeof sidebarPaletteSchema>;
 
 export const DEFAULT_SIDEBAR_DARK: SidebarPalette = {
   mode: "gradient",
-  backgroundColor: "#0b1020",
-  gradientFrom: "#0b1020",
-  gradientVia: "#17133a",
-  gradientTo: "#2a1f5f",
-  gradientAngle: 155,
+  backgroundColor: "#141325",
+  gradientFrom: "#141325",
+  gradientVia: "#1c1a33",
+  gradientTo: "#2a2550",
+  gradientAngle: 160,
   gradientType: "linear",
   useMidColor: true,
-  textColor: "#e7e9f2",
-  mutedTextColor: "#98a2b8",
-  iconColor: "#a5b4d8",
-  activeBackground: "#7c6cf6",
+  textColor: "#ececf3",
+  mutedTextColor: "#9a9ab3",
+  iconColor: "#b8b8d8",
+  activeBackground: "#7c74d8",
   activeTextColor: "#ffffff",
   hoverBackground: "#ffffff",
-  hoverOpacity: 7,
-  accentColor: "#8b7cf8",
+  hoverOpacity: 6,
+  accentColor: "#9a93e6",
   borderColor: "#ffffff",
   borderOpacity: 10,
-  presetId: "midnight",
+  presetId: "royal-indigo",
 };
 
 export const DEFAULT_SIDEBAR_LIGHT: SidebarPalette = {
   mode: "gradient",
-  backgroundColor: "#f7f8fc",
-  gradientFrom: "#fbfcff",
-  gradientVia: "#f1f3ff",
-  gradientTo: "#e7eafd",
+  backgroundColor: "#f3f2fa",
+  gradientFrom: "#f7f6fc",
+  gradientVia: "#f0eff8",
+  gradientTo: "#e8e6f4",
   gradientAngle: 160,
   gradientType: "linear",
   useMidColor: true,
-  textColor: "#1f2937",
-  mutedTextColor: "#667085",
-  iconColor: "#5f6f8f",
-  activeBackground: "#5b5bd6",
+  textColor: "#2a2840",
+  mutedTextColor: "#6f6c86",
+  iconColor: "#5f5c7a",
+  activeBackground: "#5f58c9",
   activeTextColor: "#ffffff",
-  hoverBackground: "#5b5bd6",
-  hoverOpacity: 8,
-  accentColor: "#6366f1",
-  borderColor: "#6366f1",
+  hoverBackground: "#5f58c9",
+  hoverOpacity: 7,
+  accentColor: "#6d66d6",
+  borderColor: "#6d66d6",
   borderOpacity: 12,
-  presetId: "midnight",
+  presetId: "royal-indigo",
 };
 
 export type SidebarThemeMode = "light" | "dark";
@@ -73,6 +73,8 @@ export type SidebarThemeMode = "light" | "dark";
 export const sidebarThemeConfigSchema = z.object({
   v: z.literal(2).default(2),
   pinned: z.boolean().default(false),
+  iconSizeCollapsed: z.number().min(16).max(28).default(20),
+  iconSizeExpanded: z.number().min(16).max(28).default(18),
   light: sidebarPaletteSchema.default(DEFAULT_SIDEBAR_LIGHT),
   dark: sidebarPaletteSchema.default(DEFAULT_SIDEBAR_DARK),
 });
@@ -87,48 +89,168 @@ export const SIDEBAR_PRESETS: Array<{
   dark: Partial<SidebarPalette>;
   light: Partial<SidebarPalette>;
 }> = [
-  { id: "midnight", name: "Midnight", dark: { ...DEFAULT_SIDEBAR_DARK, presetId: "midnight" }, light: { ...DEFAULT_SIDEBAR_LIGHT, presetId: "midnight" } },
   {
-    id: "royal-purple",
-    name: "Royal Purple",
-    dark: { mode: "gradient", backgroundColor: "#160d28", gradientFrom: "#160d28", gradientVia: "#3a1f63", gradientTo: "#5b2ea6", gradientAngle: 145, gradientType: "linear", useMidColor: true, textColor: "#f3efff", mutedTextColor: "#c7b8ea", iconColor: "#d8caff", activeBackground: "#a78bfa", activeTextColor: "#1f1138", hoverBackground: "#ffffff", hoverOpacity: 8, accentColor: "#c4b5fd", borderColor: "#ffffff", borderOpacity: 10, presetId: "royal-purple" },
-    light: { mode: "gradient", backgroundColor: "#faf8ff", gradientFrom: "#fcfaff", gradientVia: "#f3efff", gradientTo: "#e9ddff", gradientAngle: 150, gradientType: "linear", useMidColor: true, textColor: "#2d2340", mutedTextColor: "#6f6285", iconColor: "#6d5a92", activeBackground: "#7c3aed", activeTextColor: "#ffffff", hoverBackground: "#7c3aed", hoverOpacity: 7, accentColor: "#7c3aed", borderColor: "#7c3aed", borderOpacity: 12, presetId: "royal-purple" },
+    id: "ocean-blue",
+    name: "Ocean Blue",
+    dark: {
+      mode: "gradient", backgroundColor: "#0c1826",
+      gradientFrom: "#0c1826", gradientVia: "#12263a", gradientTo: "#183a57",
+      gradientAngle: 155, gradientType: "linear", useMidColor: true,
+      textColor: "#e8f1f8", mutedTextColor: "#9ab0c4", iconColor: "#a9c3d8",
+      activeBackground: "#4f8fc2", activeTextColor: "#081926",
+      hoverBackground: "#ffffff", hoverOpacity: 6, accentColor: "#7bb3de",
+      borderColor: "#ffffff", borderOpacity: 10, presetId: "ocean-blue",
+    },
+    light: {
+      mode: "gradient", backgroundColor: "#edf5fb",
+      gradientFrom: "#f4f9fd", gradientVia: "#eaf3fa", gradientTo: "#dcecf8",
+      gradientAngle: 160, gradientType: "linear", useMidColor: true,
+      textColor: "#1d3448", mutedTextColor: "#607a90", iconColor: "#4f6f88",
+      activeBackground: "#2f78b5", activeTextColor: "#ffffff",
+      hoverBackground: "#2f78b5", hoverOpacity: 7, accentColor: "#3b82b8",
+      borderColor: "#3b82b8", borderOpacity: 12, presetId: "ocean-blue",
+    },
   },
   {
-    id: "ocean",
-    name: "Ocean",
-    dark: { mode: "gradient", backgroundColor: "#061525", gradientFrom: "#061525", gradientVia: "#0c3560", gradientTo: "#0f6a86", gradientAngle: 155, gradientType: "linear", useMidColor: true, textColor: "#e6f4fb", mutedTextColor: "#9cc7dd", iconColor: "#a7d9ee", activeBackground: "#38bdf8", activeTextColor: "#06283f", hoverBackground: "#ffffff", hoverOpacity: 8, accentColor: "#7dd3fc", borderColor: "#ffffff", borderOpacity: 10, presetId: "ocean" },
-    light: { mode: "gradient", backgroundColor: "#f5fbff", gradientFrom: "#fbfeff", gradientVia: "#edf7ff", gradientTo: "#dff1fb", gradientAngle: 155, gradientType: "linear", useMidColor: true, textColor: "#16324a", mutedTextColor: "#5f7a90", iconColor: "#4f7694", activeBackground: "#0284c7", activeTextColor: "#ffffff", hoverBackground: "#0284c7", hoverOpacity: 7, accentColor: "#0284c7", borderColor: "#0284c7", borderOpacity: 12, presetId: "ocean" },
+    id: "royal-indigo",
+    name: "Royal Indigo",
+    dark: {
+      mode: "gradient", backgroundColor: "#141325",
+      gradientFrom: "#141325", gradientVia: "#1c1a33", gradientTo: "#2a2550",
+      gradientAngle: 160, gradientType: "linear", useMidColor: true,
+      textColor: "#ececf3", mutedTextColor: "#9a9ab3", iconColor: "#b8b8d8",
+      activeBackground: "#7c74d8", activeTextColor: "#ffffff",
+      hoverBackground: "#ffffff", hoverOpacity: 6, accentColor: "#9a93e6",
+      borderColor: "#ffffff", borderOpacity: 10, presetId: "royal-indigo",
+    },
+    light: {
+      mode: "gradient", backgroundColor: "#f3f2fa",
+      gradientFrom: "#f7f6fc", gradientVia: "#f0eff8", gradientTo: "#e8e6f4",
+      gradientAngle: 160, gradientType: "linear", useMidColor: true,
+      textColor: "#2a2840", mutedTextColor: "#6f6c86", iconColor: "#5f5c7a",
+      activeBackground: "#5f58c9", activeTextColor: "#ffffff",
+      hoverBackground: "#5f58c9", hoverOpacity: 7, accentColor: "#6d66d6",
+      borderColor: "#6d66d6", borderOpacity: 12, presetId: "royal-indigo",
+    },
   },
   {
     id: "emerald",
     name: "Emerald",
-    dark: { mode: "gradient", backgroundColor: "#05261d", gradientFrom: "#05261d", gradientVia: "#0a4a39", gradientTo: "#147a63", gradientAngle: 150, gradientType: "linear", useMidColor: true, textColor: "#ecf8f4", mutedTextColor: "#a6d8c8", iconColor: "#b2e8d5", activeBackground: "#34d399", activeTextColor: "#053222", hoverBackground: "#ffffff", hoverOpacity: 8, accentColor: "#6ee7b7", borderColor: "#ffffff", borderOpacity: 10, presetId: "emerald" },
-    light: { mode: "gradient", backgroundColor: "#f4fbf8", gradientFrom: "#fbfffd", gradientVia: "#eefaf5", gradientTo: "#dcf3e9", gradientAngle: 150, gradientType: "linear", useMidColor: true, textColor: "#16382d", mutedTextColor: "#5f7f73", iconColor: "#4f7f6f", activeBackground: "#059669", activeTextColor: "#ffffff", hoverBackground: "#059669", hoverOpacity: 7, accentColor: "#059669", borderColor: "#059669", borderOpacity: 12, presetId: "emerald" },
+    dark: {
+      mode: "gradient", backgroundColor: "#101c19",
+      gradientFrom: "#101c19", gradientVia: "#162a25", gradientTo: "#1f3d35",
+      gradientAngle: 155, gradientType: "linear", useMidColor: true,
+      textColor: "#eaf3f0", mutedTextColor: "#9bb2a9", iconColor: "#b0cdc2",
+      activeBackground: "#5fae93", activeTextColor: "#0f201b",
+      hoverBackground: "#ffffff", hoverOpacity: 6, accentColor: "#86cbb4",
+      borderColor: "#ffffff", borderOpacity: 10, presetId: "emerald",
+    },
+    light: {
+      mode: "gradient", backgroundColor: "#eef6f2",
+      gradientFrom: "#f5faf8", gradientVia: "#ecf5f1", gradientTo: "#deeee7",
+      gradientAngle: 160, gradientType: "linear", useMidColor: true,
+      textColor: "#213831", mutedTextColor: "#657d74", iconColor: "#56746a",
+      activeBackground: "#3f8f76", activeTextColor: "#ffffff",
+      hoverBackground: "#3f8f76", hoverOpacity: 7, accentColor: "#4a9a80",
+      borderColor: "#4a9a80", borderOpacity: 12, presetId: "emerald",
+    },
   },
   {
     id: "rose",
     name: "Rose",
-    dark: { mode: "gradient", backgroundColor: "#24101b", gradientFrom: "#24101b", gradientVia: "#6a2340", gradientTo: "#b04a6a", gradientAngle: 145, gradientType: "linear", useMidColor: true, textColor: "#fff1f4", mutedTextColor: "#f3c4d0", iconColor: "#f7ccd7", activeBackground: "#fb7185", activeTextColor: "#4a0f22", hoverBackground: "#ffffff", hoverOpacity: 8, accentColor: "#fda4af", borderColor: "#ffffff", borderOpacity: 10, presetId: "rose" },
-    light: { mode: "gradient", backgroundColor: "#fff8fa", gradientFrom: "#fffafb", gradientVia: "#fff1f4", gradientTo: "#fbe3ea", gradientAngle: 150, gradientType: "linear", useMidColor: true, textColor: "#3f2430", mutedTextColor: "#8a6673", iconColor: "#8a5f70", activeBackground: "#e11d48", activeTextColor: "#ffffff", hoverBackground: "#e11d48", hoverOpacity: 7, accentColor: "#e11d48", borderColor: "#e11d48", borderOpacity: 10, presetId: "rose" },
+    dark: {
+      mode: "gradient", backgroundColor: "#211418",
+      gradientFrom: "#211418", gradientVia: "#321d24", gradientTo: "#4a2934",
+      gradientAngle: 150, gradientType: "linear", useMidColor: true,
+      textColor: "#f6edef", mutedTextColor: "#c7aeb6", iconColor: "#d8c0c7",
+      activeBackground: "#d48a9a", activeTextColor: "#2a141b",
+      hoverBackground: "#ffffff", hoverOpacity: 6, accentColor: "#e3a8b5",
+      borderColor: "#ffffff", borderOpacity: 10, presetId: "rose",
+    },
+    light: {
+      mode: "gradient", backgroundColor: "#fbf2f4",
+      gradientFrom: "#fdf7f8", gradientVia: "#f9f0f2", gradientTo: "#f3e4e8",
+      gradientAngle: 155, gradientType: "linear", useMidColor: true,
+      textColor: "#3f2a30", mutedTextColor: "#7f676e", iconColor: "#7a5f67",
+      activeBackground: "#c96f84", activeTextColor: "#ffffff",
+      hoverBackground: "#c96f84", hoverOpacity: 7, accentColor: "#c96f84",
+      borderColor: "#c96f84", borderOpacity: 11, presetId: "rose",
+    },
+  },
+  {
+    id: "graphite",
+    name: "Graphite",
+    dark: {
+      mode: "gradient", backgroundColor: "#18181a",
+      gradientFrom: "#18181a", gradientVia: "#202124", gradientTo: "#2b2d31",
+      gradientAngle: 170, gradientType: "linear", useMidColor: true,
+      textColor: "#ececea", mutedTextColor: "#a6a6a3", iconColor: "#c2c2be",
+      activeBackground: "#d6d6d2", activeTextColor: "#1a1a1a",
+      hoverBackground: "#ffffff", hoverOpacity: 6, accentColor: "#d0d0cc",
+      borderColor: "#ffffff", borderOpacity: 9, presetId: "graphite",
+    },
+    light: {
+      mode: "gradient", backgroundColor: "#f4f2ef",
+      gradientFrom: "#f8f6f3", gradientVia: "#f2efeb", gradientTo: "#e8e4de",
+      gradientAngle: 165, gradientType: "linear", useMidColor: true,
+      textColor: "#2e2d2a", mutedTextColor: "#74706a", iconColor: "#66635d",
+      activeBackground: "#4f4b46", activeTextColor: "#ffffff",
+      hoverBackground: "#4f4b46", hoverOpacity: 6, accentColor: "#5f5a54",
+      borderColor: "#5f5a54", borderOpacity: 12, presetId: "graphite",
+    },
+  },
+  // Back-compat / extra presets (kept so existing saved IDs still resolve nicely)
+  {
+    id: "midnight",
+    name: "Midnight",
+    dark: {
+      mode: "gradient", backgroundColor: "#0f1320",
+      gradientFrom: "#0f1320", gradientVia: "#171c2f", gradientTo: "#232a45",
+      gradientAngle: 160, gradientType: "linear", useMidColor: true,
+      textColor: "#eceef3", mutedTextColor: "#9aa3b5", iconColor: "#b2bdd2",
+      activeBackground: "#7c8fe0", activeTextColor: "#101525",
+      hoverBackground: "#ffffff", hoverOpacity: 6, accentColor: "#9aaae8",
+      borderColor: "#ffffff", borderOpacity: 10, presetId: "midnight",
+    },
+    light: {
+      mode: "gradient", backgroundColor: "#f2f4f8",
+      gradientFrom: "#f7f8fb", gradientVia: "#f0f2f7", gradientTo: "#e6e9f2",
+      gradientAngle: 160, gradientType: "linear", useMidColor: true,
+      textColor: "#252a36", mutedTextColor: "#6b7282", iconColor: "#5d667a",
+      activeBackground: "#5568b8", activeTextColor: "#ffffff",
+      hoverBackground: "#5568b8", hoverOpacity: 7, accentColor: "#6274bf",
+      borderColor: "#6274bf", borderOpacity: 12, presetId: "midnight",
+    },
   },
   {
     id: "sunset",
     name: "Sunset",
-    dark: { mode: "gradient", backgroundColor: "#24110d", gradientFrom: "#24110d", gradientVia: "#7a2e2a", gradientTo: "#d06a4a", gradientAngle: 145, gradientType: "linear", useMidColor: true, textColor: "#fff4ee", mutedTextColor: "#f2cdbf", iconColor: "#f6d3c4", activeBackground: "#fb923c", activeTextColor: "#3a1608", hoverBackground: "#ffffff", hoverOpacity: 8, accentColor: "#fdba74", borderColor: "#ffffff", borderOpacity: 10, presetId: "sunset" },
-    light: { mode: "gradient", backgroundColor: "#fff9f5", gradientFrom: "#fffaf7", gradientVia: "#fff1e8", gradientTo: "#fde3d2", gradientAngle: 150, gradientType: "linear", useMidColor: true, textColor: "#3f2a20", mutedTextColor: "#8a6a5a", iconColor: "#8a6250", activeBackground: "#ea580c", activeTextColor: "#ffffff", hoverBackground: "#ea580c", hoverOpacity: 7, accentColor: "#ea580c", borderColor: "#ea580c", borderOpacity: 10, presetId: "sunset" },
-  },
-  {
-    id: "deep-space",
-    name: "Deep Space",
-    dark: { mode: "gradient", backgroundColor: "#070a12", gradientFrom: "#070a12", gradientVia: "#141a2a", gradientTo: "#24324a", gradientAngle: 160, gradientType: "linear", useMidColor: true, textColor: "#e8ecf3", mutedTextColor: "#97a3b8", iconColor: "#b0bdd2", activeBackground: "#6ea8ff", activeTextColor: "#0a1628", hoverBackground: "#ffffff", hoverOpacity: 7, accentColor: "#8fb7ff", borderColor: "#ffffff", borderOpacity: 9, presetId: "deep-space" },
-    light: { mode: "gradient", backgroundColor: "#f6f8fb", gradientFrom: "#fbfcfd", gradientVia: "#f1f4f8", gradientTo: "#e6ebf2", gradientAngle: 160, gradientType: "linear", useMidColor: true, textColor: "#1f2a37", mutedTextColor: "#66758a", iconColor: "#5f7088", activeBackground: "#334e68", activeTextColor: "#ffffff", hoverBackground: "#334e68", hoverOpacity: 7, accentColor: "#3b5f86", borderColor: "#334e68", borderOpacity: 12, presetId: "deep-space" },
+    dark: {
+      mode: "gradient", backgroundColor: "#221614",
+      gradientFrom: "#221614", gradientVia: "#3a2420", gradientTo: "#5a3430",
+      gradientAngle: 150, gradientType: "linear", useMidColor: true,
+      textColor: "#f5eeeb", mutedTextColor: "#c9b4ac", iconColor: "#ddc8bf",
+      activeBackground: "#d9a07a", activeTextColor: "#2a1712",
+      hoverBackground: "#ffffff", hoverOpacity: 6, accentColor: "#e6b894",
+      borderColor: "#ffffff", borderOpacity: 10, presetId: "sunset",
+    },
+    light: {
+      mode: "gradient", backgroundColor: "#fbf4ef",
+      gradientFrom: "#fdf8f5", gradientVia: "#f9f0ea", gradientTo: "#f2e4d9",
+      gradientAngle: 155, gradientType: "linear", useMidColor: true,
+      textColor: "#3d2d26", mutedTextColor: "#7f6a60", iconColor: "#766055",
+      activeBackground: "#c97d58", activeTextColor: "#ffffff",
+      hoverBackground: "#c97d58", hoverOpacity: 7, accentColor: "#c97d58",
+      borderColor: "#c97d58", borderOpacity: 11, presetId: "sunset",
+    },
   },
 ];
 
 export const DEFAULT_SIDEBAR_CONFIG: SidebarThemeConfig = {
   v: 2,
   pinned: false,
+  iconSizeCollapsed: 20,
+  iconSizeExpanded: 18,
   light: DEFAULT_SIDEBAR_LIGHT,
   dark: DEFAULT_SIDEBAR_DARK,
 };
@@ -144,6 +266,8 @@ export function normalizeSidebarConfig(raw: unknown): SidebarThemeConfig {
     return {
       v: 2,
       pinned: typeof r.pinned === "boolean" ? r.pinned : false,
+      iconSizeCollapsed: typeof r.iconSizeCollapsed === "number" ? Math.min(28, Math.max(16, r.iconSizeCollapsed)) : 20,
+      iconSizeExpanded: typeof r.iconSizeExpanded === "number" ? Math.min(28, Math.max(16, r.iconSizeExpanded)) : 18,
       light: { ...DEFAULT_SIDEBAR_LIGHT, ...(r.light ?? {}) },
       dark: { ...DEFAULT_SIDEBAR_DARK, ...(r.dark ?? {}) },
     };
@@ -151,9 +275,12 @@ export function normalizeSidebarConfig(raw: unknown): SidebarThemeConfig {
   // legacy flat shape (v1) -> treat as dark, derive light from preset/default
   if (raw && typeof raw === "object" && "backgroundColor" in (raw as any)) {
     const legacy = { ...DEFAULT_SIDEBAR_DARK, ...(raw as any) } as SidebarPalette;
-    const preset = SIDEBAR_PRESETS.find((p) => p.id === legacy.presetId);
+    // map old preset ids
+    const presetId = legacy.presetId === "royal-purple" ? "royal-indigo" : legacy.presetId === "ocean" ? "ocean-blue" : legacy.presetId;
+    const preset = SIDEBAR_PRESETS.find((p) => p.id === presetId);
     const light = preset ? { ...DEFAULT_SIDEBAR_LIGHT, ...preset.light } : { ...DEFAULT_SIDEBAR_LIGHT };
-    return { v: 2, pinned: false, light, dark: legacy };
+    const dark = preset ? { ...DEFAULT_SIDEBAR_DARK, ...preset.dark, ...legacy, presetId } : { ...legacy, presetId };
+    return { v: 2, pinned: false, iconSizeCollapsed: 20, iconSizeExpanded: 18, light, dark };
   }
   return DEFAULT_SIDEBAR_CONFIG;
 }

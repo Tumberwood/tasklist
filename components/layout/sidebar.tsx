@@ -65,6 +65,7 @@ export function SidebarContent({
   const palette = appTheme === "dark"
     ? (config?.dark ?? DEFAULT_SIDEBAR_DARK)
     : (config?.light ?? DEFAULT_SIDEBAR_LIGHT);
+  const iconPx = collapsed ? (config?.iconSizeCollapsed ?? 20) : (config?.iconSizeExpanded ?? 18);
   const [hoveredItem, setHoveredItem] = React.useState<string | null>(null);
   const [revealKey, setRevealKey] = React.useState(0);
   const prevCollapsed = React.useRef(collapsed);
@@ -120,7 +121,7 @@ export function SidebarContent({
         onBlur={() => setHoveredItem(null)}
         className={cn(
           "group relative flex items-center rounded-xl text-[13px] font-medium outline-none",
-          "transition-[background-color,color,padding] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "transition-[background-color,color,padding] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           collapsed ? "mx-auto h-11 w-11 justify-center" : "gap-3 px-3 py-2.5",
           active ? "shadow-[0_6px_16px_-10px_rgba(0,0,0,0.35)]" : "",
           collapsed ? "sb-item-reveal-collapsed" : "sb-item-reveal"
@@ -149,16 +150,19 @@ export function SidebarContent({
 
         {/* Icon: ONLY this icon scales on hover */}
         <span
-          className="relative flex h-5 w-5 shrink-0 items-center justify-center overflow-visible"
+          data-sb-icon="1"
+          className="relative flex shrink-0 items-center justify-center overflow-visible"
           style={{
+            width: iconPx,
+            height: iconPx,
             transform: isHover ? "scale(1.18) translateY(-1px)" : "scale(1) translateY(0px)",
             transition: "transform 200ms cubic-bezier(0.22,1,0.36,1)",
             willChange: "transform",
           }}
         >
           <Icon
-            className="h-[18px] w-[18px] transition-colors duration-200"
-            style={{ color: active ? accent : isHover ? text : iconColor }}
+            className="transition-colors duration-200"
+            style={{ width: iconPx, height: iconPx, color: active ? accent : isHover ? text : iconColor }}
           />
           {collapsed && item.badge ? (
             <span
@@ -280,12 +284,12 @@ export function SidebarContent({
               <p className="truncate text-[10.5px]" style={{ color: muted }}>{user.role.name}</p>
             </div>
 
-            {onTogglePin && !onNavigate ? (
+            {!onNavigate && (onTogglePin || onToggleCollapse) ? (
               <button
                 type="button"
-                onClick={onTogglePin}
-                className={cn("flex shrink-0 items-center justify-center rounded-xl transition-all duration-200 hover:scale-[1.03]", collapsed ? "h-9 w-9" : "h-8 w-8")}
-                style={{ color: pinned ? "var(--sb-active-text)" : muted, backgroundColor: pinned ? "rgba(var(--sb-active-bg-rgb), 0.28)" : `rgba(var(--sb-text-rgb), 0.04)` }}
+                onClick={onTogglePin ?? onToggleCollapse}
+                className={cn("flex shrink-0 items-center justify-center rounded-xl transition-all duration-200 hover:scale-[1.03] motion-reduce:transition-none", collapsed ? "h-9 w-9" : "h-8 w-8")}
+                style={{ color: pinned ? "var(--sb-active-text)" : muted, backgroundColor: pinned ? "rgba(var(--sb-active-bg-rgb), 0.28)" : "rgba(var(--sb-text-rgb), 0.04)" }}
                 onMouseEnter={(e) => {
                   if (!pinned) {
                     e.currentTarget.style.backgroundColor = "rgba(var(--sb-hover-bg-rgb), var(--sb-hover-opacity))";
@@ -298,21 +302,10 @@ export function SidebarContent({
                     e.currentTarget.style.color = muted;
                   }
                 }}
-                aria-label={pinned ? "Lepas pin sidebar" : "Pin sidebar agar tetap terbuka"}
-                title={pinned ? "Unpin sidebar" : "Pin sidebar"}
+                aria-label={pinned ? "Ciutkan sidebar" : "Buka sidebar"}
+                title={pinned ? "Collapse sidebar" : "Expand sidebar"}
               >
-                {pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
-              </button>
-            ) : onToggleCollapse ? (
-              <button
-                type="button"
-                onClick={onToggleCollapse}
-                className={cn("flex shrink-0 items-center justify-center rounded-xl transition-all duration-200", collapsed ? "h-9 w-9" : "h-8 w-8")}
-                style={{ color: muted, backgroundColor: `rgba(var(--sb-text-rgb), 0.04)` }}
-                aria-label={collapsed ? "Buka sidebar" : "Tutup sidebar"}
-                title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              >
-                {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+                {pinned ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
               </button>
             ) : null}
           </div>
