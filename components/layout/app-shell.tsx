@@ -55,6 +55,7 @@ function AppShellInner({
   const [query, setQuery] = React.useState("");
   const [mounted, setMounted] = React.useState(false);
   const appearance = useSidebarAppearanceOptional();
+  const asideRef = React.useRef<HTMLElement>(null);
   const config = appearance?.config ?? DEFAULT_SIDEBAR_CONFIG;
   const palette = theme === "dark" ? (config.dark ?? DEFAULT_SIDEBAR_DARK) : (config.light ?? DEFAULT_SIDEBAR_LIGHT);
   const pinned = config.pinned ?? false;
@@ -75,6 +76,25 @@ function AppShellInner({
     appearance.setConfig(next);
     void appearance.save(next, { silent: true }).catch(() => { appearance.setConfig(config); });
   };
+
+  // When expanded, clicking outside the sidebar collapses it (desktop).
+  React.useEffect(() => {
+    if (!expanded) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      if (asideRef.current?.contains(target)) return;
+      // Let the dedicated toggle button handle its own click.
+      if (target.closest("[data-sidebar-toggle='true']")) return;
+      // Collapse (unpin) when clicking anywhere outside the sidebar.
+      if (!appearance) return;
+      const next = { ...config, pinned: false };
+      appearance.setConfig(next);
+      void appearance.save(next, { silent: true }).catch(() => { appearance.setConfig(config); });
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [expanded, appearance, config]);
 
   const title = PAGE_TITLES[pathname] ?? (pathname.startsWith("/tasks/") ? "Task Detail" : "TaskHub");
   const isChatLayout = pathname === "/tasks" || pathname.startsWith("/tasks/");
@@ -98,6 +118,7 @@ function AppShellInner({
     <div className="min-h-screen bg-background">
       {/* Desktop morphing sidebar (manual toggle; no hover-expand) */}
       <aside
+        ref={asideRef}
         className={cn(
           "group/sidebar fixed z-40 hidden lg:flex lg:flex-col overflow-hidden",
           "transition-[width,height,top,left,border-radius,box-shadow,transform,opacity] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
@@ -145,7 +166,7 @@ function AppShellInner({
           </Sheet>
 
           <div className="hidden min-w-0 items-center gap-2 lg:flex">
-            <Button variant="ghost" size="icon" onClick={toggleExpanded} aria-label={expanded ? "Ciutkan sidebar" : "Buka sidebar"} className="text-muted-foreground" title={expanded ? "Collapse sidebar" : "Expand sidebar"}>
+            <Button variant="ghost" size="icon" data-sidebar-toggle="true" onClick={toggleExpanded} aria-label={expanded ? "Ciutkan sidebar" : "Buka sidebar"} className="text-muted-foreground" title={expanded ? "Collapse sidebar" : "Expand sidebar"}>
               {expanded ? <PanelLeftClose className="h-[18px] w-[18px]" /> : <PanelLeftOpen className="h-[18px] w-[18px]" />}
             </Button>
             <p className="truncate text-[15px] font-semibold tracking-tight">{title}</p>

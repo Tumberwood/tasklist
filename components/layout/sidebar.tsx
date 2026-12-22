@@ -132,7 +132,8 @@ export function SidebarContent({
             : isHover
               ? `rgba(var(--sb-hover-bg-rgb), var(--sb-hover-opacity))`
               : "transparent",
-          color: active ? "var(--sb-active-text)" : isHover ? text : `rgba(var(--sb-text-rgb), 0.82)`,
+          // Active uses preset text/accent (readable on the tinted active bg in both modes).
+          color: active ? "var(--sb-text)" : isHover ? text : `rgba(var(--sb-text-rgb), 0.82)`,
           animationDelay: `${Math.min(index * 22, 220)}ms`,
         }}
       >
@@ -181,7 +182,7 @@ export function SidebarContent({
             collapsed ? "max-w-0 opacity-0 -translate-x-1" : "max-w-[180px] opacity-100 translate-x-0"
           )}
         >
-          <span className="flex-1 truncate">{item.label}</span>
+          <span className="flex-1 truncate" style={{ color: active ? "var(--sb-text)" : undefined, fontWeight: active ? 600 : undefined }}>{item.label}</span>
           {item.badge ? (
             <span
               className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[10px] font-semibold"
