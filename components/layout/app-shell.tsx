@@ -162,8 +162,16 @@ function AppShellInner({
           </form>
 
           <div className="ml-auto flex items-center gap-1 lg:ml-0">
-            <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Ubah tema" className="text-muted-foreground">
-              {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={(e) => toggleTheme(e)}
+              aria-label="Ubah tema"
+              className="relative overflow-hidden text-muted-foreground"
+            >
+              <span key={theme} className="theme-icon-enter inline-flex">
+                {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+              </span>
             </Button>
             <NotificationBell initialUnread={unread} />
             <DropdownMenu>
