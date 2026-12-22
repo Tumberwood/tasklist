@@ -1,6 +1,10 @@
 ﻿import prisma from "@/lib/prisma";
 import type { SessionUser } from "@/types/auth";
-import { DEFAULT_SIDEBAR_THEME, type SidebarThemeConfig } from "./schema";
+import {
+  DEFAULT_SIDEBAR_CONFIG,
+  normalizeSidebarConfig,
+  type SidebarThemeConfig,
+} from "./schema";
 
 const SCOPE_KEY = "sidebar";
 
@@ -9,10 +13,7 @@ export async function getSidebarTheme(user: SessionUser) {
     where: { userId_scopeKey: { userId: user.id, scopeKey: SCOPE_KEY } },
   });
 
-  const config = {
-    ...DEFAULT_SIDEBAR_THEME,
-    ...((record?.config as Partial<SidebarThemeConfig> | null) ?? {}),
-  } as SidebarThemeConfig;
+  const config = normalizeSidebarConfig(record?.config ?? null);
 
   return {
     theme: record
@@ -26,6 +27,7 @@ export async function saveSidebarTheme(
   user: SessionUser,
   input: { name: string; config: SidebarThemeConfig }
 ) {
+  const config = normalizeSidebarConfig(input.config);
   const theme = await prisma.chatTheme.upsert({
     where: { userId_scopeKey: { userId: user.id, scopeKey: SCOPE_KEY } },
     create: {
@@ -33,18 +35,18 @@ export async function saveSidebarTheme(
       taskId: null,
       scopeKey: SCOPE_KEY,
       name: input.name,
-      config: input.config,
+      config,
     },
     update: {
       name: input.name,
-      config: input.config,
+      config,
     },
   });
 
   return {
     id: theme.id,
     name: theme.name,
-    config: theme.config as SidebarThemeConfig,
+    config: normalizeSidebarConfig(theme.config),
     updatedAt: theme.updatedAt,
   };
 }
@@ -53,5 +55,5 @@ export async function resetSidebarTheme(user: SessionUser) {
   await prisma.chatTheme.deleteMany({
     where: { userId: user.id, scopeKey: SCOPE_KEY },
   });
-  return { reset: true };
+  return { reset: true, effective: DEFAULT_SIDEBAR_CONFIG };
 }

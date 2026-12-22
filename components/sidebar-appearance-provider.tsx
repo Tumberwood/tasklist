@@ -4,7 +4,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { api, errorMessage } from "@/lib/client/api";
 import type { SidebarThemeConfig, SidebarThemeResponse } from "@/lib/client/types";
-import { DEFAULT_SIDEBAR_THEME } from "@/modules/sidebar/schema";
+import { DEFAULT_SIDEBAR_CONFIG, normalizeSidebarConfig } from "@/modules/sidebar/schema";
 
 type SidebarAppearanceContextValue = {
   config: SidebarThemeConfig;
@@ -20,8 +20,8 @@ type SidebarAppearanceContextValue = {
 const SidebarAppearanceContext = React.createContext<SidebarAppearanceContextValue | null>(null);
 
 export function SidebarAppearanceProvider({ children }: { children: React.ReactNode }) {
-  const [config, setConfig] = React.useState<SidebarThemeConfig>(DEFAULT_SIDEBAR_THEME);
-  const [savedConfig, setSavedConfig] = React.useState<SidebarThemeConfig>(DEFAULT_SIDEBAR_THEME);
+  const [config, setConfig] = React.useState<SidebarThemeConfig>(DEFAULT_SIDEBAR_CONFIG);
+  const [savedConfig, setSavedConfig] = React.useState<SidebarThemeConfig>(DEFAULT_SIDEBAR_CONFIG);
   const [saving, setSaving] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
 
@@ -31,7 +31,7 @@ export function SidebarAppearanceProvider({ children }: { children: React.ReactN
       try {
         const data = await api.get<SidebarThemeResponse>("/api/sidebar-theme");
         if (!mounted) return;
-        const effective = { ...DEFAULT_SIDEBAR_THEME, ...(data.effective ?? {}) } as SidebarThemeConfig;
+        const effective = normalizeSidebarConfig(data.effective ?? null);
         setConfig(effective);
         setSavedConfig(effective);
       } catch {
@@ -46,7 +46,7 @@ export function SidebarAppearanceProvider({ children }: { children: React.ReactN
   }, []);
 
   const save = React.useCallback(async (next?: SidebarThemeConfig) => {
-    const payload = next ?? config;
+    const payload = normalizeSidebarConfig(next ?? config);
     setSaving(true);
     try {
       await api.put("/api/sidebar-theme", { name: "Sidebar Theme", config: payload });
@@ -65,8 +65,8 @@ export function SidebarAppearanceProvider({ children }: { children: React.ReactN
     setSaving(true);
     try {
       await api.delete("/api/sidebar-theme");
-      setConfig(DEFAULT_SIDEBAR_THEME);
-      setSavedConfig(DEFAULT_SIDEBAR_THEME);
+      setConfig(DEFAULT_SIDEBAR_CONFIG);
+      setSavedConfig(DEFAULT_SIDEBAR_CONFIG);
       toast.success("Tampilan sidebar dikembalikan ke default.");
     } catch (error) {
       toast.error(errorMessage(error));

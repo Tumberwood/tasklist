@@ -390,7 +390,7 @@ export type WebhookEvent = {
     createdAt: string;
   }[];
 };
-export type SidebarThemeConfig = {
+﻿export type SidebarPalette = {
   mode: "solid" | "gradient";
   backgroundColor: string;
   gradientFrom: string;
@@ -401,6 +401,7 @@ export type SidebarThemeConfig = {
   useMidColor: boolean;
   textColor: string;
   mutedTextColor: string;
+  iconColor: string;
   activeBackground: string;
   activeTextColor: string;
   hoverBackground: string;
@@ -409,6 +410,13 @@ export type SidebarThemeConfig = {
   borderColor: string;
   borderOpacity: number;
   presetId: string | null;
+};
+
+export type SidebarThemeConfig = {
+  v: 2;
+  pinned: boolean;
+  light: SidebarPalette;
+  dark: SidebarPalette;
 };
 
 export type SidebarThemeResponse = {
