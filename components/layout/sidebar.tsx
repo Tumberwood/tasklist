@@ -28,7 +28,7 @@ import type { SessionUser } from "@/types/auth";
 import { Logo } from "./logo";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSidebarAppearanceOptional } from "@/components/sidebar-appearance-provider";
-import { DEFAULT_SIDEBAR_DARK } from "@/modules/sidebar/schema";
+import { DEFAULT_SIDEBAR_DARK, DEFAULT_SIDEBAR_LIGHT } from "@/modules/sidebar/schema";
 import { useTheme } from "@/components/theme-provider";
 
 type NavItem = {
@@ -62,7 +62,9 @@ export function SidebarContent({
   const { theme: appTheme } = useTheme();
   const appearance = useSidebarAppearanceOptional();
   const config = appearance?.config;
-  const palette = (appTheme === "dark" ? config?.dark : config?.light) ?? DEFAULT_SIDEBAR_DARK;
+  const palette = appTheme === "dark"
+    ? (config?.dark ?? DEFAULT_SIDEBAR_DARK)
+    : (config?.light ?? DEFAULT_SIDEBAR_LIGHT);
   const [hoveredItem, setHoveredItem] = React.useState<string | null>(null);
   const [revealKey, setRevealKey] = React.useState(0);
   const prevCollapsed = React.useRef(collapsed);
@@ -147,10 +149,10 @@ export function SidebarContent({
 
         {/* Icon: ONLY this icon scales on hover */}
         <span
-          className="relative flex h-5 w-5 shrink-0 items-center justify-center"
+          className="relative flex h-5 w-5 shrink-0 items-center justify-center overflow-visible"
           style={{
-            transform: isHover ? "scale(1.2) translateY(-1px)" : "scale(1) translateY(0px)",
-            transition: "transform 220ms cubic-bezier(0.22,1,0.36,1)",
+            transform: isHover ? "scale(1.18) translateY(-1px)" : "scale(1) translateY(0px)",
+            transition: "transform 200ms cubic-bezier(0.22,1,0.36,1)",
             willChange: "transform",
           }}
         >
@@ -160,8 +162,8 @@ export function SidebarContent({
           />
           {collapsed && item.badge ? (
             <span
-              className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-semibold"
-              style={{ backgroundColor: "var(--sb-active-bg)", color: "var(--sb-active-text)" }}
+              className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-semibold ring-2"
+              style={{ backgroundColor: "var(--sb-active-bg)", color: "var(--sb-active-text)", ['--tw-ring-color' as any]: 'var(--sb-bg-color)' }}
             >
               {item.badge > 9 ? "9+" : item.badge}
             </span>
@@ -278,7 +280,7 @@ export function SidebarContent({
               <p className="truncate text-[10.5px]" style={{ color: muted }}>{user.role.name}</p>
             </div>
 
-            {onTogglePin ? (
+            {onTogglePin && !onNavigate ? (
               <button
                 type="button"
                 onClick={onTogglePin}

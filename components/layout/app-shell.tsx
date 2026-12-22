@@ -103,7 +103,7 @@ function AppShellInner({
 
   const sidebarStyle = sidebarRootStyle(palette);
   // When pinned, reserve space. When only hover-expanded, overlay (no layout shift).
-  const reserved = pinned;
+  const reserved = pinned; // hover-expand overlays content to avoid layout shift
 
   return (
     <div className="min-h-screen bg-background">
