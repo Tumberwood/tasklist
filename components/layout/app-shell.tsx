@@ -121,16 +121,14 @@ function AppShellInner({
         ref={asideRef}
         className={cn(
           "group/sidebar fixed z-40 hidden lg:flex lg:flex-col overflow-hidden",
-          "transition-[width,height,top,left,border-radius,box-shadow,transform,opacity] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          "transition-[width,height,top,left,border-radius,box-shadow,transform,opacity] duration-200 ease-out motion-reduce:transition-none",
           "left-3 top-3 h-[calc(100vh-1.5rem)]",
-          expanded ? "w-[256px] rounded-[22px]" : "w-[84px] rounded-[28px]",
+          expanded ? "w-[224px] rounded-xl" : "w-[64px] rounded-xl",
           mounted ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"
         )}
         style={{
           ...sidebarStyle,
-          boxShadow: expanded
-            ? "0 20px 48px -20px rgba(0,0,0,0.32), 0 0 0 1px rgba(var(--sb-border), var(--sb-border-opacity))"
-            : "0 12px 32px -18px rgba(0,0,0,0.28), 0 0 0 1px rgba(var(--sb-border), var(--sb-border-opacity))",
+          boxShadow: "0 8px 24px -16px rgba(0,0,0,0.28), 0 0 0 1px rgba(var(--sb-border), var(--sb-border-opacity))",
           willChange: "width",
         }}
       >
@@ -139,6 +137,12 @@ function AppShellInner({
           unread={unread}
           collapsed={!expanded}
           pinned={pinned}
+          onNavigate={() => {
+            if (!appearance || !pinned) return;
+            const next = { ...config, pinned: false };
+            appearance.setConfig(next);
+            void appearance.save(next, { silent: true }).catch(() => { appearance.setConfig(config); });
+          }}
           onTogglePin={toggleExpanded}
           onToggleCollapse={toggleExpanded}
         />
@@ -154,7 +158,7 @@ function AppShellInner({
             </SheetTrigger>
             <SheetContent
               side="left"
-              className="w-[292px] border-0 p-0 sm:rounded-r-[22px]"
+              className="w-[272px] border-0 p-0 sm:rounded-r-xl"
               hideClose
               style={sidebarStyle}
             >

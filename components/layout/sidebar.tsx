@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -120,10 +120,9 @@ export function SidebarContent({
         onFocus={() => setHoveredItem(item.href)}
         onBlur={() => setHoveredItem(null)}
         className={cn(
-          "group relative flex items-center rounded-xl text-[13px] font-medium outline-none",
-          "transition-[background-color,color,padding] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-          collapsed ? "mx-auto h-11 w-11 justify-center" : "gap-3 px-3 py-2.5",
-          active ? "shadow-[0_6px_16px_-10px_rgba(0,0,0,0.35)]" : "",
+          "group relative flex items-center rounded-md text-[13px] font-medium outline-none",
+          "transition-colors duration-[180ms] ease-out motion-reduce:transition-none",
+          collapsed ? "mx-auto h-9 w-9 justify-center" : "min-h-9 gap-2.5 px-2.5 py-1.5",
           collapsed ? "sb-item-reveal-collapsed" : "sb-item-reveal"
         )}
         style={{
@@ -156,9 +155,7 @@ export function SidebarContent({
           style={{
             width: iconPx,
             height: iconPx,
-            transform: isHover ? "scale(1.18) translateY(-1px)" : "scale(1) translateY(0px)",
-            transition: "transform 200ms cubic-bezier(0.22,1,0.36,1)",
-            willChange: "transform",
+            transform: "none",
           }}
         >
           <Icon
@@ -178,7 +175,7 @@ export function SidebarContent({
         {/* Label + meta (expanded only) */}
         <span
           className={cn(
-            "flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            "flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap transition-all duration-[180ms] ease-out",
             collapsed ? "max-w-0 opacity-0 -translate-x-1" : "max-w-[180px] opacity-100 translate-x-0"
           )}
         >
@@ -230,15 +227,15 @@ export function SidebarContent({
     if (group.length === 0) return null;
     const baseIndex = visible.findIndex((i) => i.section === section);
     return (
-      <div className={cn("mt-5 first:mt-0", collapsed && "mt-4 first:mt-0")}>
-        <div className={cn("mb-2 overflow-hidden transition-all duration-300", collapsed ? "max-h-3 opacity-100 px-2" : "max-h-6 opacity-100 px-3")}>
+      <div className={cn("mt-3 first:mt-0", collapsed && "mt-2 first:mt-0")}>
+        <div className={cn("mb-1.5 overflow-hidden transition-all duration-[180ms]", collapsed ? "max-h-3 opacity-100 px-2" : "max-h-6 opacity-100 px-2.5")}>
           {collapsed ? (
             <div className="mx-auto h-px w-6 rounded-full" style={{ backgroundColor: borderColor }} />
           ) : label ? (
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: muted, opacity: 0.75 }}>{label}</p>
           ) : <div className="h-0" />}
         </div>
-        <div className={cn("space-y-1", collapsed && "space-y-2")}>
+        <div className="space-y-0.5">
           {group.map((item, i) => navLink(item, Math.max(0, baseIndex) + i))}
         </div>
       </div>
@@ -249,9 +246,9 @@ export function SidebarContent({
     <TooltipProvider delayDuration={120} disableHoverableContent={false}>
       <div key={revealKey} className="flex h-full flex-col overflow-hidden" style={{ color: text }}>
         {/* Header / brand */}
-        <div className={cn("flex h-[72px] shrink-0 items-center border-b transition-[padding,gap] duration-300", collapsed ? "justify-center px-2" : "gap-3 px-5")} style={{ borderColor }}>
+        <div className={cn("flex h-14 shrink-0 items-center border-b transition-[padding,gap] duration-[180ms]", collapsed ? "justify-center px-2" : "gap-2.5 px-3")} style={{ borderColor }}>
           <div className="relative shrink-0">
-            <Logo size={collapsed ? 38 : 34} className="ring-1 ring-black/5" />
+            <Logo size={collapsed ? 30 : 28} className="ring-1 ring-black/5" />
           </div>
           <div className={cn("min-w-0 overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]", collapsed ? "max-w-0 opacity-0 -translate-x-2" : "max-w-[180px] opacity-100 translate-x-0")}> 
             <p className="truncate text-[16px] font-semibold tracking-tight" style={{ color: text }}>TaskHub</p>
@@ -260,20 +257,20 @@ export function SidebarContent({
         </div>
 
         {/* Nav */}
-        <nav className={cn("flex-1 overflow-y-auto overflow-x-hidden py-5", collapsed ? "px-2" : "px-3")} style={{ scrollbarColor: `rgba(var(--sb-text-rgb), 0.2) transparent` }}>
+        <nav className={cn("flex-1 overflow-y-auto overflow-x-hidden py-3", collapsed ? "px-1.5" : "px-2")} style={{ scrollbarColor: `rgba(var(--sb-text-rgb), 0.2) transparent` }}>
           {renderGroup("main")}
           {renderGroup("admin", "Administration")}
           {renderGroup("settings", "Preferences")}
         </nav>
 
         {/* Footer: profile + pin */}
-        <div className="mt-auto shrink-0 border-t p-3" style={{ borderColor }}>
-          <div className={cn("flex items-center rounded-2xl transition-all duration-300", collapsed ? "flex-col gap-2 p-2" : "gap-3 p-2.5")} style={{ backgroundColor: `rgba(var(--sb-text-rgb), 0.04)` }}>
+        <div className="mt-auto shrink-0 border-t p-2" style={{ borderColor }}>
+          <div className={cn("flex items-center rounded-lg transition-all duration-[180ms]", collapsed ? "flex-col gap-1 p-1" : "gap-2 p-1.5")} style={{ backgroundColor: `rgba(var(--sb-text-rgb), 0.04)` }}>
             <Link href="/settings/profile" onClick={onNavigate} className="relative shrink-0 rounded-full outline-none transition-transform duration-200 hover:scale-[1.03]" title={collapsed ? user.name : undefined}>
               {user.avatarPath ? (
-                <img src={`/api/avatars/${user.id}`} alt={user.name} className="h-9 w-9 rounded-full object-cover" style={{ boxShadow: `0 0 0 2px rgba(var(--sb-accent-rgb), 0.28)` }} />
+                <img src={`/api/avatars/${user.id}`} alt={user.name} className="h-8 w-8 rounded-full object-cover" style={{ boxShadow: `0 0 0 2px rgba(var(--sb-accent-rgb), 0.28)` }} />
               ) : (
-                <div className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold" style={{ background: `linear-gradient(135deg, ${accent}, var(--sb-active-bg))`, color: "var(--sb-active-text)" }}>
+                <div className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold" style={{ backgroundColor: "var(--sb-active-bg)", color: "var(--sb-active-text)" }}>
                   {user.name.slice(0, 1).toUpperCase()}
                 </div>
               )}
