@@ -390,3 +390,28 @@ export type WebhookEvent = {
     createdAt: string;
   }[];
 };
+export type SidebarThemeConfig = {
+  mode: "solid" | "gradient";
+  backgroundColor: string;
+  gradientFrom: string;
+  gradientVia: string;
+  gradientTo: string;
+  gradientAngle: number;
+  gradientType: "linear" | "radial";
+  useMidColor: boolean;
+  textColor: string;
+  mutedTextColor: string;
+  activeBackground: string;
+  activeTextColor: string;
+  hoverBackground: string;
+  hoverOpacity: number;
+  accentColor: string;
+  borderColor: string;
+  borderOpacity: number;
+  presetId: string | null;
+};
+
+export type SidebarThemeResponse = {
+  theme: { id: string; name: string; config: SidebarThemeConfig; updatedAt: string } | null;
+  effective: SidebarThemeConfig;
+};

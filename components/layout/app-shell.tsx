@@ -1,10 +1,9 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, Moon, Search, Sun, LogOut, UserRound, KeyRound, Palette, ChevronsUpDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { Logo } from "./logo";
 import { SidebarContent } from "./sidebar";
 import { NotificationBell } from "./notification-bell";
 import { Button } from "@/components/ui/button";
@@ -21,6 +20,9 @@ import { useTheme } from "@/components/theme-provider";
 import { api } from "@/lib/client/api";
 import type { SessionUser } from "@/types/auth";
 import { cn } from "@/lib/utils";
+import { SidebarAppearanceProvider, useSidebarAppearanceOptional } from "@/components/sidebar-appearance-provider";
+import { sidebarRootStyle } from "@/modules/sidebar/style";
+import { DEFAULT_SIDEBAR_THEME } from "@/modules/sidebar/schema";
 
 const PAGE_TITLES: Record<string, string> = {
   "/dashboard": "Dashboard",
@@ -30,13 +32,14 @@ const PAGE_TITLES: Record<string, string> = {
   "/settings/profile": "Profile",
   "/settings/security": "Security",
   "/settings/chat-theme": "Chat Theme",
+  "/settings/sidebar-appearance": "Sidebar Appearance",
   "/admin/users": "User Management",
   "/admin/roles": "Roles & Permissions",
   "/admin/organization": "Organization",
   "/admin/webhooks": "Webhooks",
 };
 
-export function AppShell({
+function AppShellInner({
   user,
   unread,
   children,
@@ -51,6 +54,9 @@ export function AppShell({
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
+  const [mounted, setMounted] = React.useState(false);
+  const appearance = useSidebarAppearanceOptional();
+  const sidebarTheme = appearance?.config ?? DEFAULT_SIDEBAR_THEME;
 
   React.useEffect(() => {
     setMobileOpen(false);
@@ -61,6 +67,9 @@ export function AppShell({
       const v = localStorage.getItem("taskhub:sidebar-collapsed");
       if (v === "1") setSidebarCollapsed(true);
     } catch {}
+    // mount flag for entrance animation
+    const t = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(t);
   }, []);
 
   const toggleSidebar = () => {
@@ -93,13 +102,37 @@ export function AppShell({
     }
   };
 
+  const sidebarStyle = sidebarRootStyle(sidebarTheme);
+
   return (
     <div className="min-h-screen bg-background">
-      <aside className={cn("fixed inset-y-0 left-0 z-40 hidden border-r border-white/5 transition-[width] duration-200 lg:block", sidebarCollapsed ? "w-[72px]" : "w-64")}>
-        <SidebarContent user={user} unread={unread} collapsed={sidebarCollapsed} onToggleCollapse={toggleSidebar} />
+      {/* Desktop morphing sidebar */}
+      <aside
+        className={cn(
+          "fixed z-40 hidden lg:flex lg:flex-col",
+          "transition-[width,height,top,left,border-radius,box-shadow,transform] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+          sidebarCollapsed
+            ? "left-3 top-3 h-[calc(100vh-1.5rem)] w-[76px] rounded-[28px] shadow-[0_18px_50px_-18px_rgba(0,0,0,0.45)]"
+            : "left-0 top-0 h-screen w-[272px] rounded-none shadow-none",
+          mounted ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"
+        )}
+        style={{
+          ...sidebarStyle,
+          // border for the pill state / edge for expanded
+          boxShadow: sidebarCollapsed
+            ? "0 18px 50px -18px rgba(0,0,0,0.45), 0 0 0 1px rgba(var(--sb-border), var(--sb-border-opacity))"
+            : "1px 0 0 rgba(var(--sb-border), var(--sb-border-opacity))",
+        }}
+      >
+        <SidebarContent
+          user={user}
+          unread={unread}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={toggleSidebar}
+        />
       </aside>
 
-      <div className={cn("transition-[padding-left] duration-200", sidebarCollapsed ? "lg:pl-[72px]" : "lg:pl-64")}>
+      <div className={cn("transition-[padding-left] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]", sidebarCollapsed ? "lg:pl-[100px]" : "lg:pl-[272px]")}>
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-xl sm:px-6">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
@@ -107,9 +140,16 @@ export function AppShell({
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[280px] border-0 bg-sidebar p-0" hideClose>
+            <SheetContent
+              side="left"
+              className="w-[292px] border-0 p-0 sm:rounded-r-[28px]"
+              hideClose
+              style={sidebarStyle}
+            >
               <SheetTitle className="sr-only">Navigasi</SheetTitle>
-              <SidebarContent user={user} unread={unread} onNavigate={() => setMobileOpen(false)} />
+              <div className="h-full" style={sidebarStyle}>
+                <SidebarContent user={user} unread={unread} onNavigate={() => setMobileOpen(false)} />
+              </div>
             </SheetContent>
           </Sheet>
 
@@ -125,7 +165,7 @@ export function AppShell({
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Cari task, nomor transaksi…"
+              placeholder="Cari task, nomor transaksi..."
               className="h-9 w-full rounded-lg border border-input bg-card/70 pl-9 pr-3 text-sm shadow-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
             />
           </form>
@@ -213,5 +253,13 @@ export function AppShell({
         </main>
       </div>
     </div>
+  );
+}
+
+export function AppShell(props: { user: SessionUser; unread: number; children: React.ReactNode }) {
+  return (
+    <SidebarAppearanceProvider>
+      <AppShellInner {...props} />
+    </SidebarAppearanceProvider>
   );
 }
